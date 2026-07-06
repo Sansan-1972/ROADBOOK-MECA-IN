@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <title>KPI - Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+      /* Reprise des variables globales pour garder la charte graphique */
+      :root { 
+        --acier-sombre: #0f172a; --acier-selection: #cbd5e1; 
+        --metal-fluo: #0284c7; --orange-flash: #f97316; 
+        --neon-green: #10b981; --fond-gris-clair: #f1f5f9; 
+        --card-white: #ffffff; --border-tech: #cbd5e1; 
+        --texte-attenue: #64748b; 
+      }
+      body { 
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+        background-color: var(--fond-gris-clair); 
+        color: var(--acier-sombre); 
+        margin: 0; padding: 30px; 
+      }
+      .ruban-signalisation { height: 6px; background: #0082C3; margin: -30px -30px 25px -30px; } 
+      
+      /* ============================================================================== */
+      /* Grille KPI - Forcée sur 5 colonnes strictes avec des hauteurs 100% égales      */
+      /* ============================================================================== */
+      .grille-kpi { 
+        display: grid; 
+        grid-template-columns: repeat(5, 1fr); 
+        gap: 20px; 
+        margin-top: 20px; 
+        margin-bottom: 40px; 
+        align-items: stretch; 
+      }
+      
+      .carte-kpi { 
+        background: var(--card-white); 
+        padding: 20px; 
+        border-radius: 8px; 
+        border-left: 5px solid var(--metal-fluo); 
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); 
+        display: flex; 
+        flex-direction: column; 
+        height: 100%; 
+        box-sizing: border-box;
+      }
+      .titre-kpi { font-size: 12px; font-weight: bold; color: var(--texte-attenue); text-transform: uppercase; letter-spacing: 1px; }
+      .valeur-kpi { font-size: 32px; font-weight: 800; color: var(--acier-sombre); margin: 10px 0; flex-grow: 1; }
+      .sous-titre-kpi { font-size: 13px; color: var(--neon-green); font-weight: 600; margin-top: auto; }
+
+      /* ============================================================================== */
+      /* Styles de la Section Graphique                                                 */
+      /* ============================================================================== */
+      .conteneur-section { background: var(--card-white); padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 25px; }
+      .en-tete-section { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid var(--fond-gris-clair); padding-bottom: 10px; }
+      .titre-section { font-size: 18px; font-weight: bold; color: var(--acier-sombre); margin: 0; }
+      
+      .groupe-boutons { display: flex; gap: 10px; }
+      .bouton-filtre { padding: 6px 15px; border-radius: 20px; border: 1px solid var(--metal-fluo); background: white; color: var(--metal-fluo); cursor: pointer; font-weight: bold; font-size: 12px; transition: 0.2s; }
+      .bouton-filtre.actif { background: var(--metal-fluo); color: white; }
+      .bouton-filtre:hover:not(.actif) { background: var(--fond-gris-clair); }
+      .zone-canvas { position: relative; height: 380px; width: 100%; }
+
+      /* ============================================================================== */
+      /* Styles de la Nouvelle Ligne KPI 24H                                            */
+      /* ============================================================================== */
+      .btn-kpi-temps {
+        background: transparent; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; 
+        cursor: pointer; color: #64748b; font-size: 13px; font-weight: bold; margin-left: 5px; transition: all 0.2s;
+      }
+      .btn-kpi-temps:hover { background: #f1f5f9; }
+      .btn-kpi-temps.actif { background: var(--metal-fluo); color: white; border-color: var(--metal-fluo); }
+      
+      .btn-kpi-nav {
+        background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px 10px;
+        cursor: pointer; color: #64748b; transition: 0.2s;
+      }
+      .btn-kpi-nav:hover { background: #e2e8f0; color: #0f172a; }
+      .btn-kpi-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+  </head>
+  <body>
+    <div class="ruban-signalisation"></div>
+    
+     <div style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid var(--acier-sombre); padding-bottom: 12px; margin-bottom: 25px;">
+      <h1 style="font-family: 'Impact', 'Arial Black', sans-serif; font-size: 35px; text-transform: uppercase; letter-spacing: 1px; color: var(--acier-sombre); margin: 0; line-height: 1;">📊 ANALYSE DES PERFORMANCES</h1>
+      
+      <div style="display:flex; align-items:center; gap:20px;">
+         <a href="<?= ScriptApp.getService().getUrl() ?>?page=Index" style="background-color: var(--acier-sombre); color: white; border: none; padding: 10px 15px; font-family: 'Impact', sans-serif; font-size: 16px; letter-spacing: 1px; border-radius: 4px; cursor: pointer; transition: 0.2s; box-shadow: 2px 2px 0 var(--metal-fluo); text-decoration: none;">📋 RETOUR ROADBOOK (LIVE)</a>
+         
+         <a href="<?= ScriptApp.getService().getUrl() ?>?page=TimeLine" style="background-color: var(--acier-sombre); color: white; border: none; padding: 10px 15px; font-family: 'Impact', sans-serif; font-size: 16px; letter-spacing: 1px; border-radius: 4px; cursor: pointer; transition: 0.2s; box-shadow: 2px 2px 0 var(--metal-fluo); text-decoration: none;">⏱️ TimeLine</a>
+      </div>
+    </div>
+
+    <div id="zone-kpi">
+      <div class="grille-kpi">
+        <div class="carte-kpi">
+          <div class="titre-kpi">Chargement...</div>
+          <div class="valeur-kpi">--</div>
+          <div class="sous-titre-kpi">Veuillez patienter</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="bloc-kpi-leadtime" class="conteneur-section" style="display: flex; flex-direction: column;">
+
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-tech); padding-bottom: 5px; margin-bottom: 15px;">
+
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button id="btn-mode-taux" class="btn-kpi-temps actif" onclick="changerModeKpiLeadTime('TAUX')" style="margin-left: 0;">
+                ⏱️ Déchargement < 24h (heures ouvrées)
+              </button>
+          <button id="btn-mode-moyenne" class="btn-kpi-temps" onclick="changerModeKpiLeadTime('MOYENNE')" style="margin-left: 0;">
+                ⏱️ Durée Moyenne de déchargement
+              </button>
+        </div>
+
+        <div id="filtres-kpi-temps">
+          <button class="btn-kpi-temps actif" onclick="changerFiltreKpiLeadTime('jour')">JOUR</button>
+          <button class="btn-kpi-temps" onclick="changerFiltreKpiLeadTime('semaine')">SEMAINE</button>
+          <button class="btn-kpi-temps" onclick="changerFiltreKpiLeadTime('mois')">MOIS</button>
+          <button class="btn-kpi-temps" onclick="changerFiltreKpiLeadTime('annee')">DDA</button>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 15px; padding-left: 10px; margin-bottom: 15px;">
+        <button class="btn-kpi-nav" onclick="naviguerKpi(1)">◀</button>
+        <div id="kpi-label-periode" style="font-size: 15px; font-weight: bold; color: var(--acier-sombre); min-width: 150px; text-align: center;">Chargement...</div>
+        <button class="btn-kpi-nav" onclick="naviguerKpi(-1)">▶</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 30px; padding-left: 10px;">
+        <div id="kpi-affichage-pct" style="font-size: 45px; font-weight: 900; color: #94a3b8; line-height: 1;">--%</div>
+        <div id="kpi-affichage-details" style="font-size: 16px; color: var(--texte-attenue);">En attente des données du serveur...</div>
+      </div>
+
+    </div>
+
+    <div class="conteneur-section">
+      <div class="en-tete-section">
+        <h3 class="titre-section">📈 Historique des Colis Déchargés</h3>
+        <div class="groupe-boutons">
+          <button class="bouton-filtre" id="btn-jour" onclick="changerVueGraphique('parJour')">Jour</button>
+          <button class="bouton-filtre" id="btn-semaine" onclick="changerVueGraphique('parSemaine')">Semaine</button>
+          <button class="bouton-filtre actif" id="btn-mois" onclick="changerVueGraphique('parMois')">Mois</button>
+        </div>
+      </div>
+      <div class="zone-canvas">
+        <canvas id="graphiqueColis"></canvas>
+      </div>
+    </div>
+
+    <script>
+      // Variables Globales 
+      var monGraphiqueContext = null;   
+      var donneesGlobalesHisto = null;  
+      var vueActuelle = 'parMois';      
+
+      // Variables pour la 3ème ligne (KPI 24h)
+      var donneesKpiServeur = null;
+      var filtreKpiActuel = 'jour';
+      var modeKpiActuel = 'TAUX'; // Variable d'état : peut être 'TAUX' ou 'MOYENNE'
+      var indexTempsActuel = 0; // 0 = Période la plus récente
+
+      // Au chargement de la page, on lance toutes les requêtes en parallèle
+      document.addEventListener("DOMContentLoaded", function() {
+        
+        // 1. Chargement des 2 premières lignes de cartes KPI
+        google.script.run
+          .withSuccessHandler(afficherLesKpis)
+          .withFailureHandler(function(err) { console.error("Erreur KPI:", err); })
+          .obtenirDonneesKpi(); 
+
+        // 2. Chargement de la NOUVELLE 3ème ligne KPI (24h)
+        google.script.run
+          .withSuccessHandler(function(reponseStats) {
+            if (reponseStats) {
+              donneesKpiServeur = reponseStats;
+              changerFiltreKpiLeadTime(filtreKpiActuel, true); 
+            }
+          })
+          .withFailureHandler(function(err) { console.error("Erreur KPI 24h:", err); })
+          .obtenirStatsLeadTimeKPI();
+
+        // 3. Chargement du graphique
+        google.script.run
+          .withSuccessHandler(initialiserGraphique)
+          .withFailureHandler(function(err) { console.error("Erreur Graphique:", err); })
+          .obtenirDonneesGraphiqueColis();
+      });
+
+      // =====================================================================
+      // GESTION DES LIGNES 1 ET 2 (COLIS & CONTAINERS)
+      // =====================================================================
+      function afficherLesKpis(donneesKpi) {
+        var html = `
+          <h3 style="color: var(--metal-fluo); border-bottom: 2px solid var(--border-tech); padding-bottom: 5px; margin-top: 0;">📦 BILAN COLIS DÉCHARGÉS</h3>
+          <div class="grille-kpi">
+            <div class="carte-kpi" style="border-left-color: var(--orange-flash);">
+              <div class="titre-kpi">Moyenne colis / Shift</div>
+              <div class="valeur-kpi">${donneesKpi.moyenneShift.toLocaleString('fr-FR')}</div>
+              <div class="sous-titre-kpi">Lissé sur ${donneesKpi.nbShiftsTotal} shifts</div>
+            </div>
+            <div class="carte-kpi" style="border-left-color: var(--neon-green);">
+              <div class="titre-kpi">🏆 Record colis par Shift</div>
+              <div class="valeur-kpi">${donneesKpi.recordShift.valeur.toLocaleString('fr-FR')}</div>
+              <div class="sous-titre-kpi">le ${donneesKpi.recordShift.date}</div>
+            </div>
+            <div class="carte-kpi" style="border-left-color: #8b5cf6;">
+              <div class="titre-kpi">🏆 Record colis par Jour</div>
+              <div class="valeur-kpi">${donneesKpi.recordJour.valeur.toLocaleString('fr-FR')}</div>
+              <div class="sous-titre-kpi">le ${donneesKpi.recordJour.date}</div>
+            </div>
+            <div class="carte-kpi" style="border-left-color: #ec4899;">
+              <div class="titre-kpi">🏆 Record colis par Semaine</div>
+              <div class="valeur-kpi">${donneesKpi.recordSemaine.valeur.toLocaleString('fr-FR')}</div>
+              <div class="sous-titre-kpi">${donneesKpi.recordSemaine.date}</div>
+            </div>
+            <div class="carte-kpi" style="border-left-color: var(--acier-sombre);">
+              <div class="titre-kpi">Total colis DDA</div>
+              <div class="valeur-kpi">${donneesKpi.totalColis.toLocaleString('fr-FR')}</div>
+              <div class="sous-titre-kpi" style="color: var(--texte-attenue);">Depuis le 1er Janvier</div>
+            </div>
+          </div>
+
+          <h3 style="color: var(--acier-sombre); border-bottom: 2px solid var(--border-tech); padding-bottom: 5px;">🚛 BILAN CONTAINERS</h3>
+          <div class="grille-kpi">
+            <div class="carte-kpi" style="border-left-color: var(--orange-flash);">
+              <div class="titre-kpi">Moyenne / Jour</div>
+              <div class="valeur-kpi">${donneesKpi.moyenneJourCtn.toLocaleString('fr-FR')}</div>
+              <div class="sous-titre-kpi">Lissé sur ${donneesKpi.nbJoursCtn} jours</div>
+            </div>
+            <div class="carte-kpi" style="border-left-color: var(--neon-green);">
+              <div class="titre-kpi">🏆 Record containers par Shift</div>
+              <div class="valeur-kpi">${donneesKpi.recordShiftCtn.valeur.toLocaleString('fr-FR')}</div>
+              <div class="sous-titre-kpi">le ${donneesKpi.recordShiftCtn.date}</div>
+            </div>
+            <div class="carte-kpi" style="border-left-color: #8b5cf6;">
+              <div class="titre-kpi">🏆 Record containers par Jour</div>
+              <div class="valeur-kpi">${donneesKpi.recordJourCtn.valeur.toLocaleString('fr-FR')}</div>
+              <div class="sous-titre-kpi">le ${donneesKpi.recordJourCtn.date}</div>
+            </div>
+            <div class="carte-kpi" style="border-left-color: #ec4899;">
+              <div class="titre-kpi">🏆 Record containers par Semaine</div>
+              <div class="valeur-kpi">${donneesKpi.recordSemaineCtn.valeur.toLocaleString('fr-FR')}</div>
+              <div class="sous-titre-kpi">${donneesKpi.recordSemaineCtn.date}</div>
+            </div>
+            <div class="carte-kpi" style="border-left-color: var(--acier-sombre);">
+              <div class="titre-kpi">Total Containers DDA</div>
+              <div class="valeur-kpi">${donneesKpi.totalContainers.toLocaleString('fr-FR')}</div>
+              <div class="sous-titre-kpi" style="color: var(--texte-attenue);">Depuis le 1er Janvier</div>
+            </div>
+          </div>
+        `;
+        document.getElementById('zone-kpi').innerHTML = html;
+      }
+
+      // =====================================================================
+      // GESTION DE LA LIGNE 3 : KPI LEAD TIME 24H
+      // =====================================================================
+      function changerFiltreKpiLeadTime(nomFiltre, depuisServeur = false) {
+        filtreKpiActuel = nomFiltre;
+        indexTempsActuel = 0; // Retour à la période la plus récente
+        
+        // MAJ boutons CSS : on cible uniquement les enfants de #filtres-kpi-temps pour ne pas toucher aux boutons de gauche
+        if(!depuisServeur) {
+          document.querySelectorAll('#filtres-kpi-temps .btn-kpi-temps').forEach(function(btn) { btn.classList.remove('actif'); });
+          event.currentTarget.classList.add('actif');
+        }
+        
+        afficherKpi();
+      }
+      // Gère l'activation visuelle et rafraîchit l'affichage lors du clic sur Taux ou Moyenne
+      function changerModeKpiLeadTime(nouveauMode) {
+      modeKpiActuel = nouveauMode;
+
+      // Nettoyage et bascule de la classe actif sur le bloc de gauche
+      document.getElementById('btn-mode-taux').classList.remove('actif');
+      document.getElementById('btn-mode-moyenne').classList.remove('actif');
+
+      if (modeKpiActuel === 'TAUX') {
+      document.getElementById('btn-mode-taux').classList.add('actif');
+      } else {
+      document.getElementById('btn-mode-moyenne').classList.add('actif');
+      }
+
+      afficherKpi();
+      }
+
+    
+
+
+      function naviguerKpi(direction) {
+        if (!donneesKpiServeur) return;
+        var liste = donneesKpiServeur[filtreKpiActuel];
+        
+        indexTempsActuel += direction;
+        if (indexTempsActuel < 0) indexTempsActuel = 0;
+        if (indexTempsActuel >= liste.length) indexTempsActuel = liste.length - 1;
+        
+        afficherKpi();
+      }
+
+      function afficherKpi() {
+        if (!donneesKpiServeur) return;
+        
+        var liste = donneesKpiServeur[filtreKpiActuel];
+        var divPct = document.getElementById('kpi-affichage-pct');
+        var divDetails = document.getElementById('kpi-affichage-details');
+        var divLabel = document.getElementById('kpi-label-periode');
+        
+        var boutonsNav = document.querySelectorAll('.btn-kpi-nav');
+        boutonsNav[0].disabled = (indexTempsActuel >= liste.length - 1); // Flèche ◀ (Plus ancien)
+        boutonsNav[1].disabled = (indexTempsActuel <= 0);                // Flèche ▶ (Plus récent)
+
+        if (liste.length === 0) {
+          divLabel.innerText = "Aucune donnée";
+          divPct.innerText = "--%";
+          divPct.style.color = '#94a3b8';
+          divDetails.innerText = "Aucun container déchargé enregistré.";
+          return;
+        }
+
+        var d = liste[indexTempsActuel];
+        
+        // Formatage du label
+        var joliLabel = d.cle;
+        if (filtreKpiActuel === 'jour') {
+          var p = d.cle.split('-');
+          joliLabel = p[2] + "/" + p[1] + "/" + p[0];
+        } else if (filtreKpiActuel === 'semaine') {
+          joliLabel = d.cle.replace('-S', ' - Semaine ');
+        } else if (filtreKpiActuel === 'mois') {
+          var p = d.cle.split('-');
+          joliLabel = p[1] + "/" + p[0];
+        }
+        divLabel.innerText = joliLabel;
+    // Conditionnement de l'affichage principal selon le bouton actif à gauche
+            if (modeKpiActuel === 'TAUX') {
+              divPct.innerText = d.pct + "%";
+              divDetails.innerHTML = `<strong>${d.conforme}</strong> conteneurs dans les temps sur <strong>${d.total}</strong> déchargés.`;
+              
+              // Code couleur historique du taux de service
+              if (d.pct >= 80) divPct.style.color = '#10b981'; // Vert
+              else if (d.pct >= 50) divPct.style.color = '#f97316'; // Orange
+              else divPct.style.color = '#ef4444'; // Rouge
+            } else {
+              // Mode Moyenne : extraction de la variable .moy calculée par le serveur .gs
+              divPct.innerText = (d.moy !== undefined ? d.moy : "--") + "h";
+              divPct.style.color = 'var(--metal-fluo)'; // Couleur bleue unie fixe pour la durée
+              divDetails.innerHTML = `Durée moyenne de déchargement sur <strong>${d.total}</strong> conteneurs.`;
+            }
+          }
+      // =====================================================================
+      // GESTION DU GRAPHIQUE
+      // =====================================================================
+      function initialiserGraphique(donnees) {
+        if (donnees.erreur) {
+          console.error("Erreur backend graphique : " + donnees.erreur);
+          return;
+        }
+        donneesGlobalesHisto = donnees; 
+        afficherGraphique(vueActuelle);
+      }
+
+      function afficherGraphique(typeVue) {
+        var labels = donneesGlobalesHisto[typeVue].labels;
+        var valeurs = donneesGlobalesHisto[typeVue].valeurs;
+        var ctx = document.getElementById('graphiqueColis').getContext('2d');
+        
+        if (monGraphiqueContext !== null) {
+          monGraphiqueContext.destroy();
+        }
+
+        monGraphiqueContext = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Nombre de colis',
+              data: valeurs,
+              backgroundColor: 'rgba(2, 132, 199, 0.7)', 
+              borderColor: 'rgba(2, 132, 199, 1)',
+              borderWidth: 1,
+              borderRadius: 4 
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      function changerVueGraphique(nouvelleVue) {
+        if (!donneesGlobalesHisto) return; 
+        vueActuelle = nouvelleVue;
+        
+        document.getElementById('btn-jour').classList.remove('actif');
+        document.getElementById('btn-semaine').classList.remove('actif');
+        document.getElementById('btn-mois').classList.remove('actif');
+        
+        if (nouvelleVue === 'parJour') document.getElementById('btn-jour').classList.add('actif');
+        if (nouvelleVue === 'parSemaine') document.getElementById('btn-semaine').classList.add('actif');
+        if (nouvelleVue === 'parMois') document.getElementById('btn-mois').classList.add('actif');
+        
+        afficherGraphique(vueActuelle);
+      }
+    </script>
+  </body>
+</html>

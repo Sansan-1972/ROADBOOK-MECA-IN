@@ -1,0 +1,89 @@
+<style>
+  /* Style de la grande bannière de célébration positionnée à droite et sur une seule ligne */
+  .banniere-animation-record-battu {
+    display: none; /* Masquée par défaut, activée par le JavaScript */
+    position: fixed;
+    top: 215px; /* Ta hauteur parfaite personnalisée */
+    
+    /* 🛠️ MODIFICATION ICI : Augmente ou diminue ce % pour caler la bannière plus ou moins à droite */
+    left: 68%; 
+    
+    /* Conserve l'alignement propre par rapport au point "left" choisi */
+    transform: translateX(-50%); 
+    
+    /* 🚨 SÉCURITÉ ANTI-MULTILIGNE : Force le bloc à rester sur une seule ligne, sans jamais couper le texte */
+    white-space: nowrap; 
+
+    background: linear-gradient(135deg, #ffa500, #ffd700, #ffa500); /* Dégradé Or/Orange premium */
+    color: #0f172a; /* Texte noir acier pour un contraste maximal en entrepôt */
+    padding: 14px 35px; /* Un poil plus compact pour que ça rentre nickel */
+    border-radius: 50px; /* Bords très arrondis style pilule */
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.8), inset 0 0 15px rgba(255, 255, 255, 0.6);
+    z-index: 10000; /* Priorité absolue devant tous les autres éléments */
+    font-family: 'Impact', 'Arial Black', sans-serif;
+    font-size: 20px; /* Taille ajustée pour le format paysage */
+    letter-spacing: 1.5px;
+    text-align: center;
+    border: 3px solid #ffffff;
+    text-transform: uppercase;
+    pointer-events: none; /* Permet de cliquer à travers au cas où */
+    animation: flashAlerteRecordVibrant 1s infinite alternate, entreeBanniereRecordDansLEcran 0.5s ease-out;
+  }
+
+  /* Effet d'entrée dynamique ajusté à ta nouvelle position */
+  @keyframes entreeBanniereRecordDansLEcran {
+    from { top: -100px; opacity: 0; }
+    to { top: 215px; opacity: 1; }
+  }
+
+  /* Animation de pulsation lumineuse et de zoom (inchangée) */
+  @keyframes flashAlerteRecordVibrant {
+    0% {
+      transform: translateX(-50%) scale(0.96);
+      box-shadow: 0 0 20px rgba(255, 165, 0, 0.6);
+      background: linear-gradient(135deg, #ffa500, #ffd700, #ffa500);
+    }
+    100% {
+      transform: translateX(-50%) scale(1.04);
+      box-shadow: 0 0 40px rgba(255, 215, 0, 1);
+      background: linear-gradient(135deg, #ffd700, #fffbeb, #ffd700);
+    }
+  }
+</style>
+
+<div id="idConteneurBanniereRecord" class="banniere-animation-record-battu">
+  🏆 RECORD BATTU ! 🎉
+</div>
+
+<script>
+  /**
+   * Analyse la réponse du serveur et déclenche l'affichage si le record est cassé.
+   * @param {Object} reponseMoteurServeur - Le paramètre 'reponseServeur' reçu du backend
+   */
+  function executerVerificationVisuelleRecord(reponseMoteurServeur) {
+    var elementHtmlBanniere = document.getElementById("idConteneurBanniereRecord");
+    
+    // Sécurité si l'élément n'est pas encore présent dans le DOM
+    if (!elementHtmlBanniere) return;
+    
+    // Vérification des données transmises par AlerteRecords.gs
+    if (reponseMoteurServeur.performances && reponseMoteurServeur.performances.live) {
+      var donneesLiveDuShift = reponseMoteurServeur.performances.live;
+      
+      // Si le drapeau du record battu est à TRUE
+      if (donneesLiveDuShift.isRecordShiftBattu === true) {
+        
+        // Personnalisation textuelle dynamique avec les vrais chiffres
+        elementHtmlBanniere.innerHTML = "🏆 RECORD BATTU ! LIVE : " + 
+          donneesLiveDuShift.colis + " COLIS (Ancien record par shift : " + 
+          donneesLiveDuShift.valeurRecordAABattre + ") 🔥";
+          
+        // Hop ! On l'affiche à l'écran
+        elementHtmlBanniere.style.display = "block";
+      } else {
+        // Sinon, on s'assure qu'elle reste invisible
+        elementHtmlBanniere.style.display = "none";
+      }
+    }
+  }
+</script>

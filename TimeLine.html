@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <title>TimeLine Déchargements</title>
+    
+    <style>
+      :root {
+        --fond-gris-mecanique: #f1f5f9;
+        --surface-blanche: #ffffff;
+        --bordure-technique: #cbd5e1;
+        --bleu-industriel: #0284c7;
+        --texte-sombre: #0f172a;
+        --texte-atténue: #64748b;
+        --couleur-encours: #B1E6C4; /* VERT = EN COURS */
+        --couleur-termine: #4A92B5; /* BLEU VIOLET = FINI */
+        --largeur-heure-px: 40px; 
+      }
+      body {
+        margin: 0; font-family: 'Segoe UI', -apple-system, sans-serif;
+        background-color: var(--fond-gris-mecanique); color: var(--texte-sombre); padding: 20px;
+      }
+       .header-systeme { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid var(--acier-sombre); padding-bottom: 12px; margin-bottom: 15px; }
+        h1 { font-family: 'Impact', 'Arial Black', sans-serif; font-size: 45px; text-transform: uppercase; letter-spacing: 1px; color: var(--acier-sombre); margin: 0; line-height: 1; }
+      .btn-imprimer {
+        font-family: inherit; font-size: 14px; font-weight: 600; padding: 10px 20px;
+        border-radius: 6px; cursor: pointer; transition: all 0.2s;
+      }
+      .ruban-signalisation {
+          height: 6px;
+          background: #0082C3;
+          margin: -20px -20px 20px -20px; /* adapte à ton body padding */
+        }
+      .btn-imprimer:hover { opacity: 0.9; transform: translateY(-1px); }
+
+      .cadran-defilement-horizontal {
+        display: flex; flex-direction: row; overflow-x: auto; white-space: nowrap;
+        background-color: var(--surface-blanche); border: 1px solid var(--bordure-technique);
+        border-radius: 10px; padding: 20px; min-height: 520px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      }
+      .bloc-journee-gantt {
+        display: inline-block; border-right: 4px dashed #94a3b8; padding-right: 15px; padding-left: 15px; position: relative;
+      }
+      .titre-jour-gantt { font-size: 16px; font-weight: 800; color: var(--bleu-industriel); margin-bottom: 12px; text-transform: uppercase; }
+      
+      .grille-24h-entete { display: flex; border-bottom: 2px solid var(--texte-atténue); padding-bottom: 4px; position: relative; z-index: 10; margin-left: 70px; }
+      .repere-heure-gantt {
+        width: var(--largeur-heure-px); min-width: var(--largeur-heure-px); text-align: center;
+        font-size: 11px; font-weight: 700; color: var(--texte-atténue); border-right: 1px dashed #e2e8f0;
+      }
+
+      .conteneur-empilage-lignes { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; position: relative; }
+      
+      .fond-zones-shifts {
+        position: absolute; top: 0; bottom: 0; left: 70px; right: 0;
+        display: flex; z-index: 0; pointer-events: none;
+      }
+      .shift-nuit { background-color: rgba(15, 23, 42, 0.09); border-right: 2px dashed rgba(15, 23, 42, 0.18); } 
+      .shift-matin { background-color: rgba(234, 179, 8, 0.18); border-right: 2px dashed rgba(234, 179, 8, 0.35); } 
+      .shift-aprem { background-color: rgba(249, 115, 22, 0.15); border-right: 2px dashed rgba(249, 115, 22, 0.3); } 
+
+      .ligne-de-gantt-unique {
+        display: flex; align-items: center; height: 52px; position: relative; 
+        width: calc((var(--largeur-heure-px) * 24) + 70px); min-width: 1030px; z-index: 2; 
+      }
+
+      .etiquette-porte-gantt {
+        width: 60px; min-width: 60px; height: 42px; background-color: #1e293b; color: #ffffff;
+        display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800;
+        border-radius: 4px; margin-right: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+
+      .zone-temporelle-conteneur {
+        position: relative; height: 100%; width: calc(var(--largeur-heure-px) * 24);
+        background-image: linear-gradient(to right, rgba(203, 213, 225, 0.4) 1px, transparent 1px);
+        background-size: var(--largeur-heure-px) 100%;
+      }
+          .header-systeme {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 25px;
+        }
+
+        .header-gauche {
+          display: flex;
+          align-items: center;
+          gap: 15px;
+        }
+
+        .header-droite {
+          display: flex;
+          align-items: center;
+          gap: 15px;
+        }
+      /* OPTIMISATION : CENTRAGE HORIZONTAL ET VERTICAL DU CONTENU DE LA BARRE */
+      .barre-gantt-flux {
+        position: absolute; height: 42px; top: 5px; border-radius: 6px; color: white;
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        font-weight: 800; white-space: nowrap; font-size: 14px;
+        overflow: visible; z-index: 5; box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+        transition: transform 0.1s ease;
+        text-align: center;
+
+      }
+      .barre-gantt-flux:hover {
+        transform: scale(1.02); z-index: 20; cursor: pointer; filter: brightness(1.1);
+      }
+      .barre-gantt-flux.encours { background-color: var(--couleur-encours); }
+      .barre-gantt-flux.termine { background-color: var(--couleur-termine); }
+      
+      /* TEXTE SANS DECALAGE DE MARGE POUR RESTER PARFAITEMENT AU MILIEU DE LA BARRE */
+      .texte-interne-barre {
+        line-height: 1.15;
+        text-align: center;
+        display: block;
+        text-shadow: 
+        
+          0px 2px 2px #000, 0px -2px 2px #000,
+          2px 0px 2px #000, -2px 0px 2px #000;
+        pointer-events: none; 
+      }
+
+      .panneau-retro-gauche { display: flex; align-items: center; justify-content: center; min-width: 180px; border-right: 2px dashed var(--bordure-technique); padding-right: 15px;}
+      .btn-retro { background-color: #fff; border: 2px solid var(--bleu-industriel); color: var(--bleu-industriel); padding: 10px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s;}
+      .btn-retro:hover { background-color: var(--bleu-industriel); color: white; }
+    </style>
+  </head>
+  <body>
+     <!-- Liseré (NE CONTIENT RIEN) -->
+<div class="ruban-signalisation"></div>
+
+<!-- HEADER -->
+<div class="header-systeme">
+
+  <!-- gauche -->
+     <div style="display: flex; align-items: center; gap: 15px;">
+        <img src="https://logos-world.net/wp-content/uploads/2020/01/Decathlon-Logo.png" alt="Decathlon" style="height: 45px; object-fit: contain;">
+        <h1>TIMELINE MECA IN</h1> 
+      </div>
+
+  <!-- droite -->
+  <div class="header-droite">
+    <a href="<?= ScriptApp.getService().getUrl() ?>" class="btn-imprimer"
+       style="background-color: var(--surface-blanche); color: var(--texte-sombre); border: 2px solid var(--texte-sombre); text-decoration: none;">
+       📋 RETOUR ROADBOOK
+    </a>
+
+    <a href="<?= ScriptApp.getService().getUrl() ?>?page=TimeLine" class="btn-imprimer"
+       style="background-color: #0284c7; color: white; border: 2px solid #0284c7; text-decoration: none;">
+       ⏱️ TIMELINE
+    </a>
+
+    <a href="<?= ScriptApp.getService().getUrl() ?>?page=KPI" class="btn-imprimer"
+       style="background-color: var(--surface-blanche); color: var(--texte-sombre); border: 2px solid var(--texte-sombre); text-decoration: none;">
+       📊 DASHBOARD KPI
+    </a>
+  </div>
+
+</div>
+
+<!-- TON GANTT -->
+<div class="cadran-defilement-horizontal" id="cadranPrincipal">
+  <div class="panneau-retro-gauche">
+    <button class="btn-retro" id="btnHistorique" onclick="remonterTemps()">AFFICHER + DE JOURS</button>
+  </div>
+
+  <div id="zoneInjectionsGantt" style="display: flex;">
+    <div style="padding: 20px; font-weight: bold; color: var(--texte-atténue);">
+      Chargement de la grille des portes...
+    </div>
+  </div>
+</div>
+   
+    <script>
+      var baseDonneesContainers = [];
+      var joursHistorique = 5;
+      
+      const ORDRE_DES_PORTES = ["32", "30", "28", "27", "25"];
+
+      document.addEventListener("DOMContentLoaded", chargerFluxDuServeur);
+
+      function chargerFluxDuServeur() {
+        document.getElementById("btnHistorique").innerHTML = "Recherche...";
+        google.script.run.withSuccessHandler(function(reponse) {
+          if (reponse.length > 0 && reponse[0].erreur) {
+            document.getElementById("zoneInjectionsGantt").innerHTML = `<div style="padding:20px; color:red; font-weight:bold;">⚠️ ${reponse[0].erreur}</div>`;
+            return;
+          }
+          baseDonneesContainers = reponse;
+          document.getElementById("btnHistorique").innerHTML = "AFFICHER + DE JOURS";
+          dessinerLaFrise();
+        }).obtenirDonneesChronologie(joursHistorique);
+      }
+
+      function dessinerLaFrise() {
+        const zoneInjectionsGantt = document.getElementById("zoneInjectionsGantt");
+        zoneInjectionsGantt.innerHTML = ""; 
+        var dateAujourdhui = new Date();
+        
+        for (var i = joursHistorique - 1; i >= 0; i--) {
+          var dateCurseur = new Date();
+          dateCurseur.setDate(dateAujourdhui.getDate() - i);
+          var cleJourISO = dateCurseur.getFullYear() + "-" + String(dateCurseur.getMonth() + 1).padStart(2, '0') + "-" + String(dateCurseur.getDate()).padStart(2, '0');
+          
+          var divJour = document.createElement("div");
+          divJour.className = "bloc-journee-gantt";
+          
+          var htmlBloc = `<div class="titre-jour-gantt">${dateCurseur.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' })}</div>`;
+          htmlBloc += `<div class="grille-24h-entete">`;
+          for (var h = 0; h < 24; h++) htmlBloc += `<div class="repere-heure-gantt">${String(h).padStart(2, '0')}h</div>`;
+          htmlBloc += `</div>`;
+          
+          htmlBloc += `<div class="conteneur-empilage-lignes" data-date="${cleJourISO}">`;
+          htmlBloc += `
+            <div class="fond-zones-shifts">
+              <div class="shift-nuit" style="width: 240px;"></div>
+              <div class="shift-matin" style="width: 280px;"></div>
+              <div class="shift-aprem" style="width: 280px;"></div>
+              <div class="shift-nuit" style="width: 160px; border-right: none;"></div>
+            </div>
+          `;
+          
+          ORDRE_DES_PORTES.forEach(function(porteId) {
+            htmlBloc += `
+              <div class="ligne-de-gantt-unique">
+                <div class="etiquette-porte-gantt">P ${porteId}</div>
+                <div class="zone-temporelle-conteneur" id="cellule-${cleJourISO}-${porteId}"></div>
+              </div>`;
+          });
+          
+          htmlBloc += `</div>`;
+          divJour.innerHTML = htmlBloc;
+          zoneInjectionsGantt.appendChild(divJour);
+        }
+
+        injecterLesBarresColorées();
+        
+        setTimeout(() => {
+          var cadre = document.getElementById("cadranPrincipal");
+          cadre.scrollLeft = cadre.scrollWidth;
+        }, 100);
+      }
+
+          function injecterLesBarresColorées() {
+          baseDonneesContainers.forEach(function(item) {
+            var idCelluleCible = `cellule-${item.dateCleISO}-${item.porte}`;
+            var conteneurLigneCible = document.getElementById(idCelluleCible);
+            
+            if (conteneurLigneCible) {
+              var debut = item.heureDebutDecimale;
+              var fin = item.heureFinDecimale;
+              var duree = fin - debut;
+              if (duree < 0.1) duree = 0.2; 
+
+              var pixelsLeft = debut * 40;
+              var pixelsWidth = duree * 40;
+              
+              var barre = document.createElement("div");
+              barre.className = `barre-gantt-flux ${item.statut === 'Terminé' ? 'termine' : 'encours'}`;
+              barre.style.left = pixelsLeft + "px";
+              barre.style.width = pixelsWidth + "px";
+              
+              // Formatage du type de flux s'il existe (ex: "ROBOT" ou "SA")
+              var affichageType = item.typeFlux ? ` - ${item.typeFlux}` : "";
+              
+              // MISE A JOUR DE L'AFFICHAGE DEUX LIGNES CENTRÉES
+              barre.innerHTML = `<span class="texte-interne-barre">${item.container}<br>${item.nbColis} c${affichageType}</span>`;
+              
+              barre.title = `Conteneur: ${item.container}\nColis: ${item.nbColis}\nFlux: ${item.typeFlux || 'Non défini'}\nStatut: ${item.statut}`;
+              
+              conteneurLigneCible.appendChild(barre);
+            }
+          });
+        }
+
+      function remonterTemps() {
+        joursHistorique += 5;
+        chargerFluxDuServeur();
+      }
+    </script>
+  </body>
+</html>

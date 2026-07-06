@@ -1,0 +1,1390 @@
+  <!DOCTYPE html>
+  <html>
+    <head>
+      
+      <base target="_top">
+      <title>ROADBOOK MECA IN</title>
+      
+      <style>
+
+        /* ============================================================================== */
+        /* CSS - BARRE DE NAVIGATION                                                      */
+        /* ============================================================================== */
+        .menu-navigation {
+          display: flex;
+          gap: 15px;
+          background-color: var(--card-white);
+          padding: 15px 25px;
+          border-radius: 8px;
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+          margin-bottom: 20px;
+          border: 1px solid var(--border-tech);
+        
+        }
+        .bouton-menu {
+          text-decoration: none;
+          padding: 10px 20px;
+          border-radius: 6px;
+          font-weight: 600;
+          font-size: 14px;
+          transition: all 0.2s ease;
+          background-color: var(--fond-gris-clair);
+          color: var(--texte-attenue);
+          border: 1px solid transparent;
+        }
+        .bouton-menu.actif {
+          background-color: var(--metal-fluo);
+          color: white;
+          box-shadow: 0 2px 4px rgba(2, 132, 199, 0.3);
+        }
+        .bouton-menu:hover:not(.actif) {
+          background-color: var(--acier-selection);
+          color: var(--acier-sombre);
+        }
+
+        /* ============================================================================== */
+        /* [BLOC 1] : CSS - VARIABLES GLOBALES ET STYLE DE BASE                           */
+        /* ============================================================================== */
+        :root { 
+          --acier-sombre: #0f172a; 
+          --acier-selection: #cbd5e1; 
+          --metal-fluo: #0284c7; 
+          --orange-flash: #FFA33B; 
+          --neon-green: #10b981; 
+          --fluo-green: #39ff14;
+          --fond-gris-clair: #f1f5f9; 
+          --card-white: #ffffff; 
+          --border-tech: #cbd5e1; 
+          --texte-attenue: #64748b; 
+        }
+        
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background-color: var(--fond-gris-clair); color: var(--acier-sombre); margin: 0; padding: 30px; }
+        
+        .ruban-signalisation { height: 6px; background: #0082C3; margin: 0 -30px 25px -30px; } 
+        
+        .header-systeme { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid var(--acier-sombre); padding-bottom: 12px; margin-bottom: 15px; }
+        h1 { font-family: 'Impact', 'Arial Black', sans-serif; font-size: 45px; text-transform: uppercase; letter-spacing: 1px; color: var(--acier-sombre); margin: 0; line-height: 1; }
+        .bloc-telemetrie { text-align: right; font-family: monospace; font-size: 13px; font-weight: bold; color: var(--texte-attenue); line-height: 1.5; }
+        .valeur-metrique { color: var(--orange-flash); font-weight: 900; }
+        
+        /* ============================================================================== */
+        /* [BLOC 2] : CSS - BANDEAU DES PERFORMANCES (SHIFTS & LIVE)                      */
+        /* ============================================================================== */
+        .bandeau-perfs { display: flex; align-items: center; background-color: var(--acier-sombre); border-radius: 6px; border-left: 8px solid var(--neon-green); padding: 15px 25px; margin-bottom: 30px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05); color: white; }
+        .zone-gauche-perfs { display: flex; align-items: center; }
+        .titre-perfs { font-family: 'Impact', Arial, sans-serif; font-size: 24px; color: #ffffff; margin-right: 30px; letter-spacing: 2px; }
+        .bloc-historique { display: flex; gap: 40px; margin-right: 40px; border-right: 2px solid #334155; padding-right: 40px; }
+        .perf-passe { font-size: 18px; font-weight: 800; color: #f1f5f9; text-transform: uppercase; letter-spacing: 1px; }
+        .perf-passe span { font-family: 'Segoe UI Black', 'Arial Black', sans-serif; font-size: 30px; color: var(--card-white); margin-left: 10px; letter-spacing: 1px; }
+        .perf-live { font-size: 20px; font-weight: 900; color: var(--fluo-green); display: flex; align-items: center; }
+        .perf-live .point-live { animation: clignotement 1s infinite alternate; margin-right: 12px; font-size: 20px; text-shadow: 0 0 10px var(--fluo-green); }
+        .perf-live span.chiffre-live { font-family: 'Segoe UI Black', 'Arial Black', sans-serif; font-size: 44px; color: var(--fluo-green); margin-left: 12px; margin-right: 8px; letter-spacing: 2px; text-shadow: 0 0 15px rgba(16, 185, 129, 0.5); }
+        @keyframes clignotement { 0% { opacity: 1; } 100% { opacity: 0.2; } }
+        .bloc-cumul-jour { margin-left: auto; text-align: right; display: flex; flex-direction: column; align-items: flex-end; border-left: 2px solid #334155; padding-left: 30px; }
+        .titre-cumul { font-family: 'Impact', Arial, sans-serif; font-size: 18px; color: #ffffff; letter-spacing: 2px; }
+        .valeur-cumul { font-family: 'Segoe UI Black', 'Arial Black', sans-serif; font-size: 44px; color: var(--orange-flash); letter-spacing: 2px; text-shadow: 0 0 15px rgba(249, 115, 22, 0.4); line-height: 1; margin-top: 5px; }
+
+        /* En-tête figé au plafond */
+        .super-entete-fixe {
+          position: sticky;
+          top: 0;
+          z-index: 100;
+          background-color: var(--fond-gris-clair);
+          margin: -30px -30px 20px -30px; 
+          padding: 0 30px 10px 30px;     
+        }
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        /* ============================================================================== */
+        /* [BLOC 3] : CSS - CARTES DES DOCKS EN COURS (LES 5 PORTES)                      */
+        /* ============================================================================== */
+        .titre-section-dock { font-family: 'Impact', Arial, sans-serif; font-size: 22px; color: var(--acier-sombre); margin-top: 5px; margin-bottom: 15px; letter-spacing: 1px; border-bottom: 3px solid var(--border-tech); padding-bottom: 5px; }
+      
+
+
+        .grille-docks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin-bottom: 40px; }
+        .carte-dock { background-color: var(--card-white); border: 2px solid var(--border-tech); border-radius: 6px; display: flex; flex-direction: column; box-shadow: 0 6px 10px -2px rgba(0,0,0,0.1); position: relative; overflow: hidden; }
+        .carte-dock:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 18px -4px rgba(0,0,0,0.2);
+          }
+        .entete-dock { padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-tech); }
+        .entete-active { background-color: var(--neon-green); color: white; border-bottom: none; }
+        .entete-released { background-color: var(--metal-fluo); color: white; border-bottom: none; }
+        .carte-dock.dock-vide .entete-dock { background-color: #e2e8f0; color: #94a3b8; }
+        .carte-dock.dock-vide { background-color: #f8fafc; opacity: 0.8; }
+        .message-vide { text-align: center; padding: 40px 10px; font-weight: 900; color: #94a3b8; font-size: 20px; letter-spacing: 1px; }
+
+        /* 🚧 Habillage visuel de chantier pour les Portes HS */
+        .entete-hs { background-color: #b91c1c !important; color: white !important; position: relative; border-bottom: none; }
+        .entete-hs::after {
+          content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 6px;
+          background: repeating-linear-gradient(45deg, #fde047, #fde047 10px, #0f172a 10px, #0f172a 20px);
+        }
+        .entete-porte-hs-conflit { 
+          background-color: #b91c1c !important; 
+          color: white !important;   
+          position:relative;         
+          text-shadow: none !important;
+        }
+        .entete-porte-hs-conflit:after {
+          content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 6px;
+          background: repeating-linear-gradient(45deg, #fde047, #fde047 10px, #0f172a 10px, #0f172a 20px);
+        }
+        .ligne-tracking-temps {
+          min-height: 22px;
+        }
+        .ligne-tracking-temps:empty {
+          border: none;
+          background: transparent;
+        }
+        .numero-porte-dock { font-family: 'Impact', Arial, sans-serif; font-size: 42px; line-height: 1; }
+        .statut-in-header { font-size: 15px; font-weight: 900; background: rgba(0,0,0,0.15); padding: 6px 12px; border-radius: 4px; letter-spacing: 1px; }
+        
+        .corps-dock { padding: 20px 15px; display: flex; flex-direction: column; flex-grow: 1; align-items: center; text-align: center; }
+        .container-dock-id { font-family: 'Impact', Arial, sans-serif; font-size: 36px; color: var(--acier-sombre); margin-bottom: 5px; letter-spacing: 1px; }
+        
+        .zone-info-dock { width: 100%; margin-top: 15px; margin-bottom: 20px; }
+        .btn-ouvrir-tiroir-dock { width: 100%; background: #f8fafc; border: 2px solid var(--acier-sombre); color: var(--acier-sombre); font-weight: 900; font-size: 14px; cursor: pointer; padding: 10px; margin-top: auto; transition: all 0.1s; }
+        .btn-ouvrir-tiroir-dock:hover { background-color: var(--acier-sombre); color: white; }
+
+        .badge-caracteristique { background-color: transparent; border: none; color: var(--acier-sombre); padding: 0; font-size: 17px; font-weight: 900; }
+
+        .ligne-tracking-temps { margin-top: 6px; font-family: monospace; font-size: 14px; font-weight: bold; padding: 4px 8px; background-color: #f8fafc; border: 1px dashed var(--border-tech); border-radius: 4px; color: var(--acier-sombre); }
+        .heure-verte { color: #059669; font-weight: 900; }
+        .heure-rouge { color: #dc2626; font-weight: 900; }
+
+        .logo-20h-fantome { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%); color: white; border-radius: 4px; padding: 3px 6px; box-shadow: 0 0 10px rgba(220, 38, 38, 0.7); border: 1px solid #fca5a5; line-height: 1.1; margin-left: 10px; vertical-align: middle; }
+        .logo-20h-fantome .top { font-family: 'Arial Black', Impact, sans-serif; font-size: 8px; font-weight: 900; letter-spacing: 0.5px; }
+        .logo-20h-fantome .bottom { font-family: 'Impact', 'Arial Black', sans-serif; font-size: 15px; letter-spacing: 1px; }
+        .wrap-date-logo { display: flex; align-items: center; justify-content: center; margin-bottom: 10px; margin-top: 5px; }
+
+        .tiroir-sku-carte { display: none; background-color: #ffffff; border-top: 2px dashed var(--border-tech); padding: 10px; }
+        .item-sku-carte { border: 1px solid var(--border-tech); padding: 12px; margin-bottom: 12px; border-left: 4px solid var(--orange-flash); background-color: #f8fafc; text-align: left;}
+        .item-sku-header { display: flex; justify-content: space-between; margin-bottom: 8px; align-items: center; }
+        .item-sku-id { font-family: monospace; font-size: 18px; font-weight: 900; color: var(--metal-fluo); } 
+        .item-sku-details { font-size: 14px; font-weight: bold; color: var(--texte-attenue); margin-bottom: 8px;} 
+        .badge-petit-sku { background-color: #ffffff; border: 2px solid var(--acier-sombre); padding: 4px 8px; font-size: 12px; font-weight: 900; border-radius:4px; color: var(--acier-sombre); } 
+
+        /* ============================================================================== */
+        /* [BLOC 4] : CSS - GRILLE D'ATTENTE (TABLEAU DU BAS)                             */
+        /* ============================================================================== */
+        table.grille-meca-in { width: 100%; border-collapse: separate; border-spacing: 0 10px; margin-bottom: 40px;}
+        table.grille-meca-in th { background-color: var(--acier-sombre); color: var(--card-white); text-transform: uppercase; font-size: 12px; font-weight: 700; letter-spacing: 3px; padding: 18px 10px; border: none; text-align: center; }
+        table.grille-meca-in th:first-child { border-radius: 4px 0 0 4px; }
+        table.grille-meca-in th:last-child { border-radius: 0 4px 4px 0; }
+        table.grille-meca-in tbody tr.bloc-ligne-container { background-color: var(--card-white); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); cursor: pointer; transition: all 0.15s ease; }
+        table.grille-meca-in tbody tr.bloc-ligne-container td { padding: 20px 15px; border-top: 1px solid var(--border-tech); border-bottom: 1px solid var(--border-tech); vertical-align: middle; text-align: center; }
+        table.grille-meca-in tbody tr.bloc-ligne-container td:first-child { border-left: 6px solid var(--metal-fluo); border-radius: 4px 0 0 4px; }
+        table.grille-meca-in tbody tr.bloc-ligne-container td:last-child { border-right: 1px solid var(--border-tech); border-radius: 0 4px 4px 0; }
+        
+        .porte-heavy { font-family: 'Impact', Arial, sans-serif; font-size: 34px; color: var(--orange-flash); }
+        .container-heavy { font-family: 'Impact', Arial, sans-serif; font-size: 28px; color: var(--acier-sombre); letter-spacing: 0.5px; }
+        .texte-date-rouge { color: #e11d48; font-weight: 800; font-size: 15px; margin-top: 0; } 
+        .texte-date-bleu { color: #0284c7; font-weight: 800; font-size: 15px; margin-top: 0; } 
+        .texte-date-gris { color: #64748b; font-weight: 800; font-size: 15px; margin-top: 0; } 
+        
+        .badge-statut-arrive { background-color: #e0f2fe; color: #0369a1; border-left: 3px solid var(--metal-fluo); padding: 6px 14px; font-size: 12px; font-weight: 900; text-transform: uppercase; }
+        .badge-statut-attente { background-color: #fef9c3; color: #854d0e; border-left: 3px solid #eab308; padding: 6px 14px; font-size: 12px; font-weight: 900; text-transform: uppercase; }
+        .btn-ouvrir-tiroir { background: var(--card-white); border: 2px solid var(--acier-sombre); color: var(--acier-sombre); font-weight: 900; font-size: 12px; cursor: pointer; padding: 8px 16px; box-shadow: 2px 2px 0 var(--acier-sombre); }
+        .btn-ouvrir-tiroir:active { transform: translate(2px, 2px); box-shadow: 0 0 0; }
+        
+        .cyber-jauge-cadre { width: 100%; background-color: #e2e8f0; border: 2px solid var(--acier-sombre); height: 14px; margin-bottom: 10px; }
+        .cyber-jauge-remplissage { height: 100%; background: linear-gradient(90deg, #10b981, #34d399); transition: width 0.5s ease; }
+        .cyber-jauge-texte-principal { font-size: 20px; font-weight: bold; color: var(--texte-attenue); text-align: center; }
+        .cyber-jauge-texte-principal .gros-total-colis { font-family: 'Impact', Arial, sans-serif; font-size: 42px; color: var(--acier-sombre); margin-left: 4px; margin-right: 4px; }
+        
+        .tiroir-sku-flottant { background-color: #ffffff; }
+        .cadre-interne-sku { padding: 15px 30px 20px 30px; border-left: 6px solid var(--orange-flash); border-right: 1px solid var(--border-tech); border-bottom: 3px solid var(--acier-sombre); }
+        table.grille-sous-sku { width: 100%; border-collapse: collapse; }
+        table.grille-sous-sku th { background-color: #f8fafc; font-size: 13px; font-weight: 800; padding: 10px; border: 1px solid var(--border-tech); letter-spacing: 1.5px; } 
+        table.grille-sous-sku td { font-size: 15px; padding: 15px 10px; border: 1px solid #edf2f7; text-align: center; } 
+
+        .ligne-titre-section td {
+            font-size: 32px;         
+            font-family: 'Bangers'; 
+            font-weight: bold;
+            color: var(--acier-sombre);
+            padding-top: 30px;       
+            padding-bottom: 10px;
+            text-align: left;
+            border-bottom: 3px solid var(--border-tech);
+        }
+
+        /* ============================================================================== */
+        /* [BLOC 4.5] : CSS - EFFETS DE SURBRILLANCE ET CELLULE COMPACTE                  */
+        /* ============================================================================== */
+        .ligne-reference-active {
+          background-color: #bae6fd !important; 
+          box-shadow: inset 0 0 0 2px #0284c7 !important;
+        }
+        .ligne-suggestion-active {
+          background-color: #bbf7d0 !important; 
+          animation: flashDouceur 1.5s ease-in-out infinite alternate;
+        }
+        @keyframes flashDouceur {
+          0% { box-shadow: inset 0 0 2px #22c55e; }
+          100% { box-shadow: inset 0 0 12px #22c55e; }
+        }
+        .cellule-duo-compact {
+          font-size: 16px;
+          line-height: 1.4;
+          padding: 8px 6px !important;
+          text-align: left !important;
+        }
+        .choix-item {
+          display: block;
+          white-space: nowrap;
+          font-weight: 700;
+          color: var(--acier-sombre);
+          margin-bottom: 6px;
+        }
+        .choix-item:last-child {
+          margin-bottom: 0;
+        }
+
+        /* ============================================================================== */
+        /* [BLOC 5] : CSS - POP-UP DES CONTAINERS FANTOMES (ALERTE) ET BUG                 */
+        /* ============================================================================== */
+        .fond-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
+        .boite-modal { background: var(--card-white); width: 600px; max-height: 80vh; border-radius: 8px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); display: flex; flex-direction: column; overflow: hidden; border: 2px solid #dc2626; }
+        .entete-modal { background: #dc2626; color: white; padding: 15px 20px; font-family: 'Impact', sans-serif; font-size: 24px; display: flex; justify-content: space-between; align-items: center; letter-spacing: 1px; }
+        .btn-fermer-modal { background: none; border: none; color: white; font-size: 24px; cursor: pointer; font-weight: bold; }
+        .corps-modal { padding: 20px; overflow-y: auto; }
+        .carte-fantome { background: #fef2f2; border: 1px solid #fca5a5; border-left: 5px solid #dc2626; padding: 15px; margin-bottom: 15px; border-radius: 4px; text-align: left; }
+        .titre-fantome { font-size: 18px; font-weight: 900; color: #991b1b; margin-bottom: 10px; font-family: 'Impact', sans-serif; letter-spacing: 1px; }
+        .ligne-manquant { display: flex; justify-content: space-between; padding: 8px; background: white; border: 1px dashed #fca5a5; margin-bottom: 5px; font-size: 14px; font-weight: bold; color: var(--acier-sombre); }
+        .badge-manquant { background: #dc2626; color: white; padding: 2px 6px; border-radius: 4px; }
+        .btn-alerte-globale { background: #dc2626; color: white; border: none; font-family: 'Oswald', sans-serif; font-size: 16px; padding: 8px 15px; border-radius: 4px; cursor: pointer; letter-spacing: 1px; animation: pulse-rouge 2s infinite; box-shadow: 0 0 10px rgba(220,38,38,0.5); margin-left: 20px; display: none; align-items: center; gap: 8px; }
+        .entete-fantome { background-color: #ef4444; color: white; border-bottom: none; }
+        @keyframes pulse-rouge { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        /* 🚨 Animation de clignotement rouge alerte de saturation pour la zone ALL */
+        @keyframes clignotement-rouge-all {
+          0% { background-color: #ef4444; border-color: #dc2626; box-shadow: 0 0 10px rgba(239,68,68,0.6); color: white; }
+          100% { background-color: #7f1d1d; border-color: #7f1d1d; box-shadow: 0 0 20px rgba(239,68,68,0.9); color: white; }
+        }
+        .all-alerte-rouge {
+          animation: clignotement-rouge-all 0.8s infinite alternate !important;
+        }
+
+        /* 📦 Style premium, net et plus gros pour le bouton ALL */
+        .btn-all-status {
+          background-color: #1e293b;
+          color: white;
+          border: 2px solid #475569;
+          font-family: 'Segoe UI', Arial, sans-serif;
+          font-size: 15px;
+          padding: 8px 16px;
+          border-radius: 4px;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-weight: 900;
+          cursor: default;
+          letter-spacing: 0.5px;
+          box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+          height: 38px;
+          text-shadow: none !important;
+        }
+
+        /* ============================================================================== */
+        /* [BLOC 5.5] : CSS - STYLES POUR L'IMPRESSION SUR PAPIER ET LE BOUTON            */
+        /* ============================================================================== */
+        .btn-imprimer { background-color: var(--acier-sombre); color: white; border: none; padding: 10px 15px; font-family: 'Impact', sans-serif; font-size: 16px; letter-spacing: 1px; border-radius: 4px; cursor: pointer; transition: 0.2s; box-shadow: 2px 2px 0 var(--metal-fluo); }
+        .btn-imprimer:hover { background-color: var(--metal-fluo); transform: translate(2px, 2px); box-shadow: 0 0 0; }
+        
+        #zone-impression { display: none; } 
+
+        @media print {
+          @page { size: landscape; margin: 10mm; } 
+          body { padding: 0; background-color: white; font-family: Arial, sans-serif; }
+          .ruban-signalisation, .header-systeme, .bandeau-perfs, #statut-chargement, #zone-docks-en-cours, #zone-listes-attente, #modal-fantomes, #modal-bug { display: none !important; }
+          #zone-impression { display: block !important; }
+          .table-print { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 10px; }
+          .table-print th, .table-print td { border: 1px solid #333; padding: 6px; text-align: left; vertical-align: middle; }
+          .table-print th { background-color: #cbd5e1 !important; color: black; font-weight: bold; text-transform: uppercase; font-size: 12px; }
+          .titre-print { background-color: #0f172a !important; color: white !important; font-size: 14px !important; text-align: center !important; font-weight: bold; letter-spacing: 1px; }
+          * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+
+/* ============================================================================== */
+/* [BLOC RESPONSIVE] : OPTIMISATION DES CARTES POUR ÉCRANS MOBILES                */
+/* ============================================================================== */
+@media (max-width: 768px) {
+
+  /* 1. CORRECTION DU NUMÉRO DE CONTENEUR (Ex: MU60039) */
+  .container-dock-id {
+    font-size: 13px !important;       /* On descend de 36px à 13px pour que tout le texte tienne */
+    white-space: normal !important;   /* Autorise le texte à s'afficher normalement */
+    word-break: break-all !important;  /* Force la coupure propre si le nom est vraiment très long */
+    line-height: 1.2 !important;      /* Ajuste l'interligne pour le texte plus petit */
+    margin-top: 4px !important;
+    margin-bottom: 6px !important;
+    letter-spacing: 0.5px !important; /* Resserre légèrement les lettres pour gagner de la place */
+  }
+
+  /* 2. CORRECTION DE L'EN-TÊTE DE LA CARTE (Zone de couleur avec la Porte et l'Alerte) */
+  /* On cible l'élément parent qui contient le numéro de porte et le badge d'alerte */
+  .carte-dock header, 
+  .carte-dock .entete,
+  .grille-docks > div > div:first-child {
+    flex-direction: column !important; /* Force l'alerte à se mettre SOUS le numéro de porte (ex: sous P28) */
+    align-items: flex-start !important;/* Aligne le numéro et l'alerte proprement à gauche */
+    height: auto !important;           /* Permet à l'en-tête de s'agrandir verticalement si l'alerte est longue */
+    padding: 6px 8px !important;       /* Un peu d'espace interne pour respirer */
+  }
+
+  /* 3. CORRECTION DU TEXTE DE L'ALERTE / BADGE DANS L'EN-TÊTE */
+  /* Sécurité : on applique des sélecteurs larges pour attraper tes classes de badges/statuts */
+  .carte-dock .badge, 
+  .carte-dock .statut,
+  .grille-docks [class*="badge"], 
+  .grille-docks [class*="statut"] {
+    font-size: 9px !important;         /* Diminue la police de l'alerte pour éviter le débordement */
+    line-height: 1.1 !important;
+    white-space: normal !important;    /* Force le texte de l'alerte longue à revenir à la ligne automatiquement */
+    width: 100% !important;            /* L'alerte prend toute la largeur de la carte maintenant qu'elle est en dessous */
+    margin-left: 0 !important;         /* Annule le décalage vers la droite du mode PC */
+    margin-top: 4px !important;        /* Crée un petit espace vertical entre la porte (P28) et l'alerte */
+    text-align: left !important;       /* Aligne le texte de l'alerte à gauche */
+    box-sizing: border-box !important;
+  }
+  
+  /* Réduction de la taille du numéro de porte (ex: P25) pour laisser de la place */
+  .grille-docks h3, 
+  .carte-dock h3 {
+    font-size: 15px !important;
+    margin: 0 !important;
+  }
+}
+    .img-agv-icon {
+        height: 40px;
+        width: 40px;
+        object-fit: contain;
+      }
+        
+      </style>
+    </head>
+    <?!= HtmlService.createHtmlOutputFromFile('Balisage_Rouvignies_Module').getContent(); ?>
+    <body>
+      
+      <div class="super-entete-fixe">
+        <div class="ruban-signalisation"></div>
+        <div class="header-systeme">
+          
+          <div style="display: flex; align-items: center; gap: 15px;">
+            <img src="https://logos-world.net/wp-content/uploads/2020/01/Decathlon-Logo.png" alt="Decathlon" style="height: 50px; object-fit: contain;">
+            <h1>ROADBOOK MECA IN</h1>
+          </div>
+
+
+          <a href="https://etricc-evin-dematic.dktapp.partners:7200/Identity/Login?ReturnUrl=%2Fconnect%2Fauthorize%2Fcallback%3Fclient_id%3Donyx-clientapp%26redirect_uri%3Dhttps%253A%252F%252Fetricc-evin-dematic.dktapp.partners%253A7200%252Foidc-callback%26response_type%3Dcode%26scope%3Dopenid%2520profile%2520email%2520offline_access%2520nats%26nonce%3Dfd7049e81bcfa66735eec556dd8c34d794Ks6VPs9%26state%3D770109e4e5f9a4ca49eb2f8920db479bc24LqZjkv%26code_challenge%3DQiVQVABoPVscslzwxTrh4C86P7Z_0-6MSLy9GJFPzO8%26code_challenge_method%3DS256"
+            target="_blank" class="btn-imprimer"
+            style="background-color: var(--card-white); color: var(--acier-sombre); border: 2px solid var(--acier-sombre); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 900; padding-left: 8px; padding-right: 15px; height: 48px; box-sizing: border-box;"
+            title="Identifiants génériques ETRICC -> Login : operator@dematic.com | Mdp : Kemp9.">
+          
+            <img src="https://i.imgur.com/B17HNYb.png"
+                  alt="AGV"
+                  style="height: 26px; width: auto; object-fit: contain; display: block; flex-shrink: 0;">
+          
+             ETRICC
+          </a>
+
+
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end;">
+            
+            <a href="<?= ScriptApp.getService().getUrl() ?>?page=TimeLine" target="_top" class="btn-imprimer" style="background-color: var(--card-white); color: var(--acier-sombre); border: 2px solid var(--acier-sombre); text-decoration: none; display: flex; align-items: center; justify-content: center;">⏱️ TimeLine</a>
+            
+            <a href="<?= ScriptApp.getService().getUrl() ?>?page=KPI" target="_top" class="btn-imprimer" style="background-color: var(--card-white); color: var(--acier-sombre); border: 2px solid var(--acier-sombre); text-decoration: none; display: flex; align-items: center; justify-content: center;">📊 DASHBOARD KPI</a>
+            
+            <button type="button"  onclick="ouvrirModalRouvignies()"class="btn-imprimer">🖨️ BALISAGE ROUVIGNIES</button>
+            
+            <button type="button" onclick="window.print()" class="btn-imprimer">🖨️ IMPRIMER ROADBOOK</button>
+            
+            <button type="button" onclick="ouvrirModalBug()" class="btn-imprimer" style="background-color: #ef4444; color: white; border: 2px solid #ef4444; box-shadow: 2px 2px 0 #991b1b;">🐞 SIGNALER UN BUG</button>
+
+            <div class="bloc-telemetrie">
+              DERNIÈRE MAJ à : <span id="heure-pipeline" class="valeur-metrique">...</span><br>
+              HEURE : <span id="heure-terminal" class="valeur-metrique">--:--:--</span>
+            </div>
+            
+          </div>
+        </div>
+
+
+        <div class="bandeau-perfs" id="bandeau-perfs" style="display:none;">
+          <div class="zone-gauche-perfs">
+            <div class="titre-perfs">DÉCHARGEMENTS :</div>
+              <div class="bloc-historique" id="injection-historique"></div>
+              <div class="perf-live">
+              <div class="point-live">🔴</div>
+              LIVE <span id="nom-live" style="font-family: 'Segoe UI'; font-size: 18px; margin-left: 5px; color: white;"></span> 
+              <span id="valeur-live" class="chiffre-live">0</span> 
+              <span style="font-size: 15px; color: #e2e8f0; font-weight: bold; letter-spacing: 1px;"> COLIS</span>
+              <span id="cadence-globale" style="margin-left: 15px; font-size: 16px; font-weight: 900; color: #fde047; background: rgba(0,0,0,0.3); padding: 4px 10px; border-radius: 4px; border: 1px solid #eab308; display: none;"></span>
+            </div>
+          </div>
+          <div class="bloc-cumul-jour">
+            <div class="titre-cumul">CUMUL JOURNÉE</div>
+            <div style="display:flex; align-items:baseline;">
+                <span class="valeur-cumul" id="valeur-cumul-jour">0</span>
+                <span style="font-size: 15px; margin-left:6px; font-weight:bold; color:var(--orange-flash);">COLIS</span>
+            </div>
+          </div>
+        </div>
+      </div> 
+
+      <div id="statut-chargement">⚙️ Cartographie et monitoring de l'intégralité des flux quai en cours...</div>
+
+
+   <div id="zone-docks-en-cours" style="display:none;">
+  
+  <div class="titre-section-dock" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
+    
+    <span style="font-family: 'Impact', sans-serif; font-size: 24px; color: #1e293b; transform: scaleY(1.1); letter-spacing: 0.5px;">
+      ▶️ SUPERVISION QUAI - RECEPTION & MISES A QUAI ACTIVES
+    </span>
+     
+    <button id="btn-alerte-fantomes" class="btn-alerte-globale" onclick="ouvrirModalFantomes()">🚨 <span id="compteur-fantomes">0</span> CONFLIT(S) DOCK</button>
+    
+    <button id="btn-alerte-gravitaires" class="btn-alerte-globale" style="background: #f97316; border-color: #f97316; box-shadow: 0 0 10px rgba(249,115,22,0.5); display: none; cursor: pointer;" onclick="ouvrirModalDetailsGravitaires()" title="CLIQUE POUR VOIR LES GRAVITAIRES">⚠️ SATURATION EXPÉ : <span id="texte-alerte-gravi"></span></button>
+    
+    <button id="btn-remplissage-all" class="btn-all-status" style="cursor: pointer;" onclick="ouvrirModalDetailsGravitaires()" title="CLIQUE POUR VOIR LES GRAVITAIRES">📦 REMPLISSAGE ALL : <span id="txt-remplissage-all">0/0</span></button>
+    
+  </div>
+
+  <div class="grille-docks" id="conteneur-docks"></div>
+</div>
+
+
+
+
+
+
+
+
+      <div id="modal-fantomes" class="fond-modal" onclick="fermerModalFantomesExternes(event)">
+        <div class="boite-modal">
+          <div class="entete-modal">
+              🚨 CONTRÔLE DIQ : MANQUANTS
+              <button class="btn-fermer-modal" onclick="fermerModalFantomes()">×</button>
+          </div>
+          <div class="corps-modal" id="contenu-modal-fantomes"></div>
+        </div>
+      </div>
+
+      <div id="zone-listes-attente" style="display:none;">
+        <table id="master-grille-meca" class="grille-meca-in">
+          <thead>
+            <tr>
+              <th style="width: 140px;">Détails par sku</th>
+              <th style="width: 100px;">Porte</th>
+              <th style="text-align: left; width: 260px;">Containers</th>
+              <th>Caractéristiques</th>
+              <th style="width: 150px;">Total Colis</th>
+              <th style="width: 180px;">Répartition Poids</th>
+              <th style="width: 130px;">Statut</th>
+              <th style="width: 220px;">⚖️ Associations suggérées</th>
+            </tr>
+          </thead>
+          <tbody id="conteneur-lignes-meca"></tbody>
+        </table>
+      </div>
+
+      <div id="zone-impression">
+        <h2 style="text-align:center; margin: 0; font-family: 'Impact', sans-serif; letter-spacing: 1px;">ROADBOOK MECA IN</h2>
+        <p style="text-align:center; margin: 5px 0 15px 0; font-size: 12px; font-weight: bold;" id="date-impression-papier"></p>
+        <div id="contenu-tableau-impression"></div>
+      </div>
+
+      <div id="modal-bug" class="fond-modal" onclick="fermerModalBugExterne(event)">
+        <div class="boite-modal" style="border-color: #ef4444; width: 500px;">
+          <div class="entete-modal" style="background: #ef4444;">
+              🚨 SIGNALER UN PROBLÈME À SANDRINE
+              <button class="btn-fermer-modal" onclick="fermerModalBug()">×</button>
+          </div>
+          <div class="corps-modal" style="display: flex; flex-direction: column; gap: 15px; text-align: left;">
+              <label style="font-weight: bold; color: var(--acier-sombre); font-size: 14px;">Décris le problème constaté :</label>
+              <textarea id="texte-bug" rows="6" style="width: 100%; border: 1px solid var(--border-tech); padding: 10px; font-family: inherit; border-radius: 4px; box-sizing: border-box; resize: none;" placeholder="Tape ton message ici..."></textarea>
+              <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 5px;">
+                <button onclick="fermerModalBug()" class="btn-imprimer" style="background: white; color: var(--texte-attenue); border: 2px solid var(--border-tech); box-shadow: none; padding: 6px 12px;">Annuler</button>
+                <button id="btn-envoyer-bug" onclick="soumettreBug()" class="btn-imprimer" style="background: #ef4444; color: white; border: 2px solid #ef4444; box-shadow: 2px 2px 0 #991b1b; padding: 6px 12px;">Envoyer</button>
+              </div>
+          </div>
+        </div>
+      </div>
+
+        <div id="modal-maintenance" class="fond-modal" onclick="if(event.target.id === 'modal-maintenance') fermerModalMaintenance()">
+        <div class="boite-modal" style="border-color: var(--orange-flash); width: 420px;">
+          <div class="entete-modal" style="background: var(--acier-sombre); color: white;">
+              🚧 MAINTENANCE QUAI
+          </div>
+          <div class="corps-modal" style="text-align: center; padding: 25px 15px;">
+              <p style="font-size: 16px; font-weight: bold; margin-bottom: 25px; color: var(--acier-sombre);">
+                Confirmer le basculement de la <span id="maintenance-porte-nom" style="color: var(--metal-fluo); font-size: 20px; font-weight: 900;"></span> ?
+              </p>
+              <div style="display: flex; justify-content: center; gap: 15px;">
+                <button onclick="fermerModalMaintenance()" class="btn-imprimer" style="background: white; color: var(--texte-attenue); border: 2px solid var(--border-tech); box-shadow: none; padding: 8px 16px;">Annuler</button>
+                <button onclick="validerChangementMaintenance()" class="btn-imprimer" style="background: var(--orange-flash); border-color: var(--orange-flash); box-shadow: 2px 2px 0 var(--acier-sombre); padding: 8px 16px;">Confirmer</button>
+            </div>
+         </div>
+       </div>
+    </div>
+
+    <div id="modal-gravitaires-details" class="fond-modal" onclick="if(event.target.id === 'modal-gravitaires-details') fermerModalDetailsGravitaires()">
+       <div class="boite-modal" style="border-color: var(--metal-fluo); width: 650px;">
+         <div class="entete-modal" style="background: var(--acier-sombre); color: white;">
+            📊 CARTOGRAPHIE LIVE DES GRAVITAIRES
+            <button class="btn-fermer-modal" onclick="fermerModalDetailsGravitaires()">×</button>
+         </div>
+         <div class="corps-modal" id="contenu-modal-gravitaires" style="padding: 15px; background: #f8fafc;">
+            </div>
+       </div>
+    </div>
+
+
+
+
+
+      <script>
+
+
+        /* ============================================================================== */
+        /* [BLOC 10] : JAVASCRIPT - VARIABLES GLOBALES ET INITIALISATION                  */
+        /* ============================================================================== */
+        var dictionnaireTiroirsOuverts = {};
+        var dictionnaireAssociationsGlobal = {}; 
+        var cacheDerniereReponseServeur = null;  // Sauvegarde mémoire pour le switch local
+        const PORTES_OFFICIELLES = ['25', '27', '28', '30', '32'];
+
+        function lancerCalculFluxMeca(modeInvisible = false) {
+          if (!modeInvisible) {
+            document.getElementById('statut-chargement').style.display = 'block';
+            document.getElementById('zone-docks-en-cours').style.display = 'none';
+            document.getElementById('zone-listes-attente').style.display = 'none';
+          }
+          google.script.run
+            .withSuccessHandler(injecterInterfaceGraphiqueMeca)
+            .withFailureHandler(function(e){ console.error(e); })
+            .obtenirDonneesRoadbook();
+        }
+
+        function demarrerHorlogeLocale() {
+          setInterval(function() { document.getElementById('heure-terminal').innerHTML = new Date().toLocaleTimeString(); }, 1000);
+        }
+
+        /* ============================================================================== */
+        /* [BLOC 11] : JAVASCRIPT - GESTION DES TIROIRS ET COMPOSANTS (JAUGES)            */
+        /* ============================================================================== */
+
+        function toggleTiroirTableau(bouton, idTiroir, idLignePrincipale, nomConteneur) {
+          var tiroir = document.getElementById(idTiroir); var lignePrincipale = document.getElementById(idLignePrincipale);
+          if (tiroir.style.display === 'none' || tiroir.style.display === '') {
+            tiroir.style.display = 'table-row'; lignePrincipale.style.backgroundColor = 'var(--acier-selection)';
+            bouton.innerHTML = 'CLOSE 🔼'; bouton.style.backgroundColor = 'var(--acier-sombre)'; bouton.style.color = 'white'; dictionnaireTiroirsOuverts[nomConteneur] = true;
+          } else {
+            tiroir.style.display = 'none'; lignePrincipale.style.backgroundColor = '';
+            bouton.innerHTML = 'OPEN 🔽'; bouton.style.backgroundColor = 'transparent'; bouton.style.color = 'var(--acier-sombre)'; dictionnaireTiroirsOuverts[nomConteneur] = false;
+          }
+        }
+
+        function toggleTiroirCarte(bouton, idTiroir, nomConteneur) {
+          var tiroir = document.getElementById(idTiroir);
+          if (tiroir.style.display === 'none' || tiroir.style.display === '') {
+            tiroir.style.display = 'block'; bouton.innerHTML = 'Fermer Détails 🔼'; bouton.style.backgroundColor = 'var(--acier-sombre)'; bouton.style.color = 'white'; dictionnaireTiroirsOuverts[nomConteneur] = true;
+          } else {
+            tiroir.style.display = 'none'; bouton.innerHTML = 'Détails SKUs 🔽'; bouton.style.backgroundColor = '#f8fafc'; bouton.style.color = 'var(--acier-sombre)'; dictionnaireTiroirsOuverts[nomConteneur] = false;
+          }
+        }
+
+        function genererComposantJauge(recu, attendu, estSousSku, afficherBarre) {
+          if (afficherBarre) {
+            var pct = attendu > 0 ? (recu / attendu) * 100 : 0; if (pct > 100) pct = 100;
+            if (estSousSku) return `<div class="cyber-jauge-cadre" style="height:10px; margin-bottom:4px;"><div class="cyber-jauge-remplissage" style="width: ${pct}%;"></div></div><div style="font-size:14px; font-weight:bold; font-family:monospace; text-align:right; color:var(--acier-sombre);">${recu} / ${attendu}</div>`;
+            else return `<div class="cyber-jauge-cadre"><div class="cyber-jauge-remplissage" style="width: ${pct}%;"></div></div><div class="cyber-jauge-texte-principal">${recu} / <span class="gros-total-colis">${attendu}</span> colis</div>`;
+          } else {
+            if (estSousSku) return `<div style="font-size:16px; font-weight:bold; font-family:monospace; margin-top:5px; color:var(--acier-sombre);">${attendu} colis</div>`;
+            else return `<div class="cyber-jauge-texte-principal" style="text-align: center;"><span class="gros-total-colis" style="font-size: 38px; color:var(--acier-sombre);">${attendu}</span> <br>colis prévus</div>`;
+          }
+        }
+
+        /* ============================================================================== */
+        /* [BLOC 12] : JAVASCRIPT - LA GROSSE FONCTION D'INJECTION (BANDEAU ET CADENCE)   */
+        /* ============================================================================== */
+        function injecterInterfaceGraphiqueMeca(reponseServeur) {
+          dictionnaireAssociationsGlobal = reponseServeur.dictionnaireAssociations || {};
+          cacheDerniereReponseServeur = reponseServeur; // Synchro du cache local
+          
+          document.getElementById('heure-pipeline').innerHTML = reponseServeur.horodatagePipeline;
+          
+          var bandeau = document.getElementById('bandeau-perfs');
+          var conteneurHisto = document.getElementById('injection-historique');
+          conteneurHisto.innerHTML = '';
+          if (reponseServeur.performances && reponseServeur.performances.historique) {
+            reponseServeur.performances.historique.forEach(function(shift) {
+              conteneurHisto.innerHTML += `<div class="perf-passe">${shift.nom} : <span>${shift.colis}</span></div>`;
+            });
+          }
+          
+          var nomLive = reponseServeur.performances ? reponseServeur.performances.live.nom : '';
+          var colisLive = reponseServeur.performances ? (parseInt(reponseServeur.performances.live.colis) || 0) : 0;
+          
+          document.getElementById('nom-live').innerHTML = nomLive;
+          document.getElementById('valeur-live').innerHTML = colisLive;
+          executerVerificationVisuelleRecord(reponseServeur);
+          document.getElementById('valeur-cumul-jour').innerHTML = reponseServeur.performances ? reponseServeur.performances.cumulJour : 0;
+
+          var elementCadenceGlobale = document.getElementById('cadence-globale');
+          var maintenant = new Date();
+          var heuresActuelles = maintenant.getHours();
+          var minutesActuelles = maintenant.getMinutes();
+          var tempsEcouleHeures = 0;
+          
+          if (nomLive.includes("MATIN")) {
+              tempsEcouleHeures = (heuresActuelles + minutesActuelles / 60) - 6.0; 
+          } else if (nomLive.includes("APRÈS-MIDI") || nomLive.includes("APRES-MIDI")) {
+              tempsEcouleHeures = (heuresActuelles + minutesActuelles / 60) - 13.0; 
+          }
+          
+          if (tempsEcouleHeures > 0.05 && !nomLive.includes("NUIT")) { 
+              var cadenceGlobale = Math.round(colisLive / tempsEcouleHeures);
+              elementCadenceGlobale.innerHTML = "⚡ " + cadenceGlobale + " c/h";
+              elementCadenceGlobale.style.display = "inline-block";
+          } else {
+              elementCadenceGlobale.style.display = "none";
+          }
+
+          bandeau.style.display = 'flex';
+
+            // 🚨 Affichage du bouton orange de saturation gravitaires
+          var elementBoutonGravi = document.getElementById('btn-alerte-gravitaires');
+          if (reponseServeur && reponseServeur.totalPalettesSansPlace > 0) {
+            document.getElementById('texte-alerte-gravi').innerText = reponseServeur.totalPalettesSansPlace + " PALETTE(S) SANS PLACE";
+            elementBoutonGravi.style.display = 'inline-flex';
+          } else {
+            if (elementBoutonGravi) elementBoutonGravi.style.display = 'none';
+          }
+
+          // 📦 [STEP 1] Affichage dynamique du taux de remplissage de la zone ALL
+          var elementBtnAll = document.getElementById('btn-remplissage-all');
+          if (reponseServeur && reponseServeur.statsAll) {
+            var allOccupe = reponseServeur.statsAll.occupe;
+            var allTotal = reponseServeur.statsAll.total;
+            var placesRestantes = allTotal - allOccupe;
+            
+            document.getElementById('txt-remplissage-all').innerText = allOccupe + "/" + allTotal;
+            
+            // Si moins de 5 places libres restantes -> Clignotement rouge d'alarme
+            if (allTotal > 0 && placesRestantes < 5) {
+                elementBtnAll.className = "btn-imprimer all-alerte-rouge";
+            } else {
+                elementBtnAll.className = "btn-all-status";
+            }
+          }
+
+          var divDocks = document.getElementById('conteneur-docks');
+          divDocks.innerHTML = '';
+          
+          var mapEnCours = {};
+          if (reponseServeur.fluxEnCours) {
+            reponseServeur.fluxEnCours.forEach(function(c) {
+              var numPorte = c.porte.replace('.', '').trim();
+              if(!mapEnCours[numPorte]) mapEnCours[numPorte] = [];
+              mapEnCours[numPorte].push(c);
+            });
+          }
+
+          /* ============================================================================== */
+          /* [BLOC 13] : JAVASCRIPT - TRAITEMENT DES QUAIS ET REPARTITION DE CHANTIER        */
+          /* ============================================================================== */
+          var listeContainersFantomes = [];
+
+          PORTES_OFFICIELLES.forEach(function(porteId) {
+            var listeContainersSurCettePorte = mapEnCours[porteId];
+            
+            // 🚧 On récupère l'état de la porte depuis la mémoire
+            var estPorteEnPanne = reponseServeur && reponseServeur.etatsPortesHS && reponseServeur.etatsPortesHS[porteId] === true;
+            
+            if(listeContainersSurCettePorte && listeContainersSurCettePorte.length > 0) {
+                
+                listeContainersSurCettePorte.sort(function(a, b) { return a.tsTri - b.tsTri; });
+
+                listeContainersSurCettePorte.forEach(function(item, indexDansPorte) {
+                  
+                  var estUnContainerFantome = (listeContainersSurCettePorte.length > 1 && indexDansPorte < listContainersSurCettePorte.length - 1);
+                  
+                  if (estUnContainerFantome) {
+                      listeContainersFantomes.push(item);
+                      return; 
+                  }
+
+                  var idTiroir = 'tiroir-dock-' + porteId + '-' + indexDansPorte;
+                  var estOuvert = dictionnaireTiroirsOuverts[item.nomConteneur] === true;
+                  var displayTiroir = estOuvert ? 'block' : 'none';
+                  var btnTexte = estOuvert ? 'Fermer Détails' : 'Détails SKUs 🔽';
+                  var btnStyle = estOuvert ? 'background-color: var(--acier-sombre); color: white;' : '';
+                  var logo20hHTML = item.depasse20h ? `<div class="logo-20h-fantome"><span class="top">SUR SITE</span><span class="bottom">>20h</span></div>` : '';
+
+                  var estActif = (item.statut === "EN COURS");
+                  
+                  // 🚧 Changement en jaune d'avertissement si la porte est HS mais qu'il y a un camion dessus
+                  var classeEntete = estPorteEnPanne ? "entete-porte-hs-conflit" : (estActif ? "entete-active" : "entete-released");
+                  var statutAffiche = estPorteEnPanne ? "🚧 PORTE HS / " + item.statut : item.statut;
+
+                  var htmlTracking = "";
+                  if (item.heureDebutAffichee && item.heureDebutAffichee !== "") {
+                    htmlTracking += `<span class="heure-verte">🟢 Début: ${item.heureDebutAffichee}</span>`;
+                  }
+                  if (item.heureFinAffichee && item.heureFinAffichee !== "") {
+                    htmlTracking += ` &nbsp;|&nbsp; <span class="heure-rouge">🏁 Fin: ${item.heureFinAffichee}</span>`;
+                  }
+                  
+                   htmlTracking = `<div class="ligne-tracking-temps">${htmlTracking}</div>`;
+                  
+
+                  var htmlAlertePorte = item.alerteFluxRaw ? `<div style="color:white; font-weight:bold; font-size:12px; margin-top:8px; background:#b91c1c; padding:4px 8px; border-radius:4px; text-shadow:none; line-height:1.3;">🚨 ALERTE FLUX !<br>${item.alerteFluxRaw}</div>` : "";
+
+                  var cleanKey = String(item.nomConteneur).toUpperCase().trim();
+                  var duos = dictionnaireAssociationsGlobal[cleanKey] || [];
+                  var htmlCardDuo = `<div style="margin-top:12px; margin-bottom:12px; text-align:left; width:100%; border-top:2px dashed var(--border-tech); padding-top:10px;">`;
+                  htmlCardDuo += `<div style="font-size:13px; font-weight:800; color:var(--texte-attenue); letter-spacing:1px; margin-bottom:4px;">⚖️ SUGGESTIONS ASSOCIATIONS :</div>`;
+                  
+                  if (duos.length > 0) {
+                    duos.forEach(function(duoItem, duoIdx) {
+                      var formatPorte = duoItem.porte !== "-" ? "🚪 P" + duoItem.porte.replace('.', '') : "🚪 -";
+                      htmlCardDuo += `<div style="font-size:14px; font-weight:700; color:var(--acier-sombre); margin-bottom:2px;"><b>#${duoIdx + 1}</b> : ${formatPorte} - ${duoItem.conteneur}</div>`;
+                    });
+                  } else {
+                    htmlCardDuo += `<div style="font-size:13px; color:var(--texte-attenue); font-style:italic;">Aucune association disponible</div>`;
+                  }
+                  htmlCardDuo += `</div>`;
+
+                  // 🛠️ Injection de l'icône travaux à côté de Pxx sans déformer tes classes ou variables
+                  var htmlCarte = `
+                    <div class="carte-dock" data-container="${cleanKey}" onclick="gererClicSurbrillance('${cleanKey}')" style="cursor:pointer;">
+                      <div class="entete-dock ${classeEntete}">
+                        <div style="display:flex; align-items:flex-start;">
+                            <div class="numero-porte-dock" style="display:flex; align-items:center;">
+                              P${porteId}
+                              <span onclick="event.stopPropagation(); declencherMaintenancePorte('${porteId}')" style="cursor:pointer; font-size:16px; margin-left:12px; background:rgba(255,255,255,0.25); padding:2px 6px; border-radius:4px; display:inline-block;" title="Signaler Porte HS">🛠️</span>
+                            </div>
+                            ${htmlAlertePorte}
+                        </div>
+                        <div class="statut-in-header">${statutAffiche}</div>
+                      </div>
+                      <div class="corps-dock">
+                        
+                        <div class="container-dock-id">${item.nomConteneur}</div>
+                        
+                        <div class="wrap-date-logo">
+                          <div class="texte-date-${item.couleurDate}">🕒 ${item.texteDate}</div>
+                          ${logo20hHTML}
+                        </div>
+                        
+                        <div style="margin-top:5px; margin-bottom:5px;">
+                          ${htmlTracking}
+                        </div>
+                        
+                        <div style="margin-bottom:10px; margin-top:10px;">
+                          <span class="badge-caracteristique">${item.caracteristiques}</span>
+                        </div>
+                        
+                        <div class="zone-info-dock">
+                          ${genererComposantJauge(item.totalColisRecus, item.totalColisAttendus, false, true)}
+                        </div>
+
+                        ${htmlCardDuo}
+
+                        <button class="btn-ouvrir-tiroir-dock" style="${btnStyle}" onclick="event.stopPropagation(); toggleTiroirCarte(this, '${idTiroir}', '${item.nomConteneur}')">${btnTexte}</button>
+                      </div>
+                      
+                      <div id="${idTiroir}" class="tiroir-sku-carte" style="display:${displayTiroir};">
+                  `;
+
+                  // Boucle des SKUs Cartes (Haut)
+                  item.detailsSKU.forEach(function(sku) {
+                      var badgeSecteur = "";
+                      if (sku.secteur === "76") badgeSecteur = `<span class="badge-petit-sku" style="color:#0284c7; border-color:#0284c7; margin-left:8px;">STD</span>`;
+                      else if (sku.secteur === "96") badgeSecteur = `<span class="badge-petit-sku" style="color:#7c3aed; border-color:#7c3aed; margin-left:8px;">ROUV</span>`;
+                      var texteCdkSku = sku.qteCdk > 0 ? ` &nbsp;|&nbsp; <span style="color:#0284c7; font-weight:bold;">⏩ ${sku.qteCdk} CDK</span>` : "";
+                        
+                      htmlCarte += `
+                        <div class="item-sku-carte">
+                          <div class="item-sku-header">
+                            <div style="display:flex; align-items:center;">
+                              <span class="item-sku-id">${sku.sku}</span>
+                              ${badgeSecteur}
+                            </div>
+                            <span class="badge-petit-sku">${sku.type}</span>
+                          </div>
+                          <div class="item-sku-details">
+                            ${sku.variante} &nbsp;|&nbsp; ⚖️ ${sku.poids} &nbsp;|&nbsp; <span style="font-family:monospace; color:var(--texte-attenue);">📐 ${sku.mesures}</span> &nbsp;|&nbsp; <span style="color:var(--orange-flash);">🧱 PPCC: ${sku.ppcc}</span>${texteCdkSku}
+                          </div>
+                          <div>${genererComposantJauge(sku.qtyRecue, sku.qtyAttendue, true, true)}</div>
+                        </div>
+                      `;
+                  });
+
+                  htmlCarte += `</div></div>`;
+                  divDocks.innerHTML += htmlCarte;
+                });
+            } else {
+                if (estPorteEnPanne) {
+                  // 🚧 Rendu complet hachuré si la porte est vide et en panne
+                  divDocks.innerHTML += `
+                    <div class="carte-dock" style="background-color: #fef2f2; border-color: #fca5a5; opacity: 0.9;">
+                      <div class="entete-dock entete-hs">
+                        <div class="numero-porte-dock" style="display:flex; align-items:center;">
+                          P${porteId}
+                          <span onclick="event.stopPropagation(); declencherMaintenancePorte('${porteId}')" style="cursor:pointer; font-size:16px; margin-left:12px; background:rgba(255,255,255,0.3); padding:2px 6px; border-radius:4px;" title="Remettre la porte en service">🛠️</span>
+                        </div>
+                        <div class="statut-in-header">🚧 HS</div>
+                      </div>
+                      <div class="corps-dock" style="justify-content: center; background: #fef2f2;">
+                          <div class="message-vide" style="color: #b91c1c; font-size: 18px; opacity: 1;">🛠️ QUAI/BOOM HS<br><span style="font-size:12px; color:var(--texte-attenue); font-weight:bold;">DÉCHARGEMENT IMPOSSIBLE SUR CE BOOM</span></div>
+                      </div>
+                    </div>
+                  `;
+                } else {
+                  // Rendu standard d'une porte saine vide
+                  divDocks.innerHTML += `
+                    <div class="carte-dock dock-vide">
+                      <div class="entete-dock">
+                        <div class="numero-porte-dock" style="display:flex; align-items:center;">
+                          P${porteId}
+                          <span onclick="event.stopPropagation(); declencherMaintenancePorte('${porteId}')" style="cursor:pointer; font-size:16px; margin-left:12px; background:rgba(0,0,0,0.05); padding:2px 6px; border-radius:4px;" title="Signaler Porte en Panne">🛠️</span>
+                        </div>
+                      </div>
+                      <div class="corps-dock" style="justify-content: center;">
+                          <div class="message-vide">PORTE<br>LIBRE</div>
+                      </div>
+                    </div>
+                  `;
+                }
+  }
+          });
+
+          // ==============================================================================
+          // 🚪 NOUVEAU : GESTION DES CAMIONS EN COURS SANS PORTE SAISIE (ORPHELINS)
+          // ==============================================================================
+          Object.keys(mapEnCours).forEach(function(porteId) {
+            // Si la porte du container en cours ne fait pas partie des 5 portes officielles
+            if (PORTES_OFFICIELLES.indexOf(porteId) === -1) {
+                var listeContainersOrphelins = mapEnCours[porteId];
+                
+                listeContainersOrphelins.forEach(function(item, indexDansPorte) {
+                  var idTiroir = 'tiroir-dock-orphelin-' + indexDansPorte;
+                  var estOuvert = dictionnaireTiroirsOuverts[item.nomConteneur] === true;
+                  var displayTiroir = estOuvert ? 'block' : 'none';
+                  var btnTexte = estOuvert ? 'Fermer Détails' : 'Détails SKUs 🔽';
+                  var btnStyle = estOuvert ? 'background-color: var(--acier-sombre); color: white;' : '';
+                  var logo20hHTML = item.depasse20h ? `<div class="logo-20h-fantome"><span class="top">SUR SITE</span><span class="bottom">>20h</span></div>` : '';
+
+                  var htmlTracking = "";
+                  if (item.heureDebutAffichee && item.heureDebutAffichee !== "") {
+                    htmlTracking += `<span class="heure-verte">🟢 Début: ${item.heureDebutAffichee}</span>`;
+                  }
+                  if (htmlTracking !== "") {
+                    htmlTracking = `<div class="ligne-tracking-temps">${htmlTracking}</div>`;
+                  }
+
+                  var htmlAlertePorte = item.alerteFluxRaw ? `<div style="color:white; font-weight:bold; font-size:12px; margin-top:8px; background:#b91c1c; padding:4px 8px; border-radius:4px; text-shadow:none; line-height:1.3;">🚨 ALERTE FLUX !<br>${item.alerteFluxRaw}</div>` : "";
+
+                  var cleanKey = String(item.nomConteneur).toUpperCase().trim();
+                  var duos = dictionnaireAssociationsGlobal[cleanKey] || [];
+                  var htmlCardDuo = `<div style="margin-top:12px; margin-bottom:12px; text-align:left; width:100%; border-top:2px dashed var(--border-tech); padding-top:10px;">`;
+                  htmlCardDuo += `<div style="font-size:13px; font-weight:800; color:var(--texte-attenue); letter-spacing:1px; margin-bottom:4px;">⚖️ SUGGESTIONS ASSOCIATIONS :</div>`;
+                  
+                  if (duos.length > 0) {
+                    duos.forEach(function(duoItem, duoIdx) {
+                      var formatPorte = duoItem.porte !== "-" ? "🚪 P" + duoItem.porte.replace('.', '') : "🚪 -";
+                      htmlCardDuo += `<div style="font-size:14px; font-weight:700; color:var(--acier-sombre); margin-bottom:2px;"><b>#${duoIdx + 1}</b> : ${formatPorte} - ${duoItem.conteneur}</div>`;
+                    });
+                  } else {
+                    htmlCardDuo += `<div style="font-size:13px; color:var(--texte-attenue); font-style:italic;">Aucune association disponible</div>`;
+                  }
+                  htmlCardDuo += `</div>`;
+
+                  // Rendu d'une carte ambre/orange d'alerte de saisie
+                  var htmlCarte = `
+                    <div class="carte-dock" data-container="${cleanKey}" onclick="gererClicSurbrillance('${cleanKey}')" style="cursor:pointer; border-color: #f59e0b; box-shadow: 0 0 12px rgba(245,158,11,0.4);">
+                      <div class="entete-dock" style="background-color: #f59e0b; color: white;">
+                        <div style="display:flex; align-items:flex-start;">
+                            <div class="numero-porte-dock">🚪 ?</div>
+                            ${htmlAlertePorte}
+                        </div>
+                        <div class="statut-in-header">⚠️ VOIR ADMIN: PORTE NON SAISIE</div>
+                      </div>
+                      <div class="corps-dock">
+                        <div class="container-dock-id">${item.nomConteneur}</div>
+                        <div class="wrap-date-logo">
+                          <div class="texte-date-${item.couleurDate}">🕒 ${item.texteDate}</div>
+                          ${logo20hHTML}
+                        </div>
+                        <div style="margin-top:5px; margin-bottom:5px;">${htmlTracking}</div>
+                        <div style="margin-bottom:10px; margin-top:10px;">
+                          <span class="badge-caracteristique">${item.caracteristiques}</span>
+                        </div>
+                        <div class="zone-info-dock">
+                          ${genererComposantJauge(item.totalColisRecus, item.totalColisAttendus, false, true)}
+                        </div>
+                        ${htmlCardDuo}
+                        <button class="btn-ouvrir-tiroir-dock" style="${btnStyle}" onclick="event.stopPropagation(); toggleTiroirCarte(this, '${idTiroir}', '${item.nomConteneur}')">${btnTexte}</button>
+                      </div>
+                      <div id="${idTiroir}" class="tiroir-sku-carte" style="display:${displayTiroir};">
+                  `;
+
+                  item.detailsSKU.forEach(function(sku) {
+                      var badgeSecteur = "";
+                      if (sku.secteur === "76") badgeSecteur = `<span class="badge-petit-sku" style="color:#0284c7; border-color:#0284c7; margin-left:8px;">STD</span>`;
+                      else if (sku.secteur === "96") badgeSecteur = `<span class="badge-petit-sku" style="color:#7c3aed; border-color:#7c3aed; margin-left:8px;">ROUV</span>`;
+                      var texteCdkSku = sku.qteCdk > 0 ? ` &nbsp;|&nbsp; <span style="color:#0284c7; font-weight:bold;">⏩ ${sku.qteCdk} CDK</span>` : "";
+                        
+                      htmlCarte += `
+                        <div class="item-sku-carte">
+                          <div class="item-sku-header">
+                            <div style="display:flex; align-items:center;">
+                              <span class="item-sku-id">${sku.sku}</span>
+                              ${badgeSecteur}
+                            </div>
+                            <span class="badge-petit-sku">${sku.type}</span>
+                          </div>
+                          <div class="item-sku-details">
+                            ${sku.variante} &nbsp;|&nbsp; ⚖️ ${sku.poids} &nbsp;|&nbsp; <span style="font-family:monospace; color:var(--texte-attenue);">📐 ${sku.mesures}</span> &nbsp;|&nbsp; <span style="color:var(--orange-flash);">🧱 PPCC: ${sku.ppcc}</span>${texteCdkSku}
+                          </div>
+                          <div>${genererComposantJauge(sku.qtyRecue, sku.qtyAttendue, true, true)}</div>
+                        </div>
+                      `;
+                  });
+
+                  htmlCarte += `</div></div>`;
+                  divDocks.innerHTML += htmlCarte;
+                });
+            }
+          });
+
+          // Mise à jour du bouton d'alertes DIQ manquants
+          var btnFantomes = document.getElementById('btn-alerte-fantomes');
+          var compteurF = document.getElementById('compteur-fantomes');
+          var corpsModalF = document.getElementById('contenu-modal-fantomes');
+          
+          if (listeContainersFantomes.length > 0) {
+            compteurF.innerHTML = listeContainersFantomes.length;
+            btnFantomes.style.display = 'inline-flex';
+            
+            var htmlModal = "";
+            listeContainersFantomes.forEach(function(f) {
+                htmlModal += `
+                  <div class="carte-fantome">
+                    <div class="titre-fantome">🚢 CONTAINER BLOCKED : ${f.nomConteneur} (Porte P${f.porte})</div>
+                    <div style="font-size:13px; font-weight:bold; color:var(--texte-attenue); margin-bottom:8px;">Lignes d'attentes AS400 masquées par le flux actif :</div>
+                `;
+                f.detailsSKU.forEach(function(s) {
+                  var manquant = s.qtyAttendue - s.qtyRecue;
+                  htmlModal += `<div class="ligne-manquant"><span>🏷️ SKU: ${s.sku} [${s.variante}]</span><span class="badge-manquant">${manquant} colis attendus</span></div>`;
+                });
+                htmlModal += `</div>`;
+            });
+            corpsModalF.innerHTML = htmlModal;
+          } else {
+            btnFantomes.style.display = 'none';
+            corpsModalF.innerHTML = '<p style="text-align:center; font-weight:bold; color:var(--texte-attenue);">Aucun conflit de flux détecté sur les quais.</p>';
+          }
+
+          /* ============================================================================== */
+          /* [BLOC 14] : JAVASCRIPT - INJECTION DES DONNEES DANS LE TABLEAU D'ATTENTE       */
+          /* ============================================================================== */
+          var tbody = document.getElementById('conteneur-lignes-meca');
+          tbody.innerHTML = ''; 
+          var indexGlobalLignes = 0;
+
+          function injecterSectionListe(listeContainers, titreSection, classeBadgeCss) {
+            if (!listeContainers || listeContainers.length === 0) return;
+            var trTitre = document.createElement('tr'); 
+            trTitre.className = 'ligne-titre-section'; 
+            trTitre.innerHTML = `<td colspan="8">${titreSection} : ${listeContainers.length} CONTAINER(S)</td>`;
+            tbody.appendChild(trTitre);
+
+            listeContainers.forEach(function(item) {
+              var idTiroir = 'tiroir-meca-' + indexGlobalLignes;
+              var idLignePrincipale = 'ligne-principale-' + indexGlobalLignes;
+              indexGlobalLignes++;
+              
+              var estOuvert = dictionnaireTiroirsOuverts[item.nomConteneur] === true;
+              var bgLigne = estOuvert ? 'background-color: var(--acier-selection);' : '';
+              var styleBouton = estOuvert ? 'background-color: var(--acier-sombre); color: white;' : 'background-color: transparent; color: var(--acier-sombre);';
+              var texteBouton = estOuvert ? 'CLOSE 🔼' : 'OPEN 🔽';
+              var displayTiroir = estOuvert ? 'table-row' : 'none';
+
+              var porteClean = item.porte !== "-" ? "P" + item.porte.replace('.', '') : "-";
+              var logo20hHTML = item.depasse20h ? `<div class="logo-20h-fantome"><span class="top">SUR SITE</span><span class="bottom">>20h</span></div>` : '';
+
+              var htmlAlerteTableau = item.alerteFluxRaw ? `<div style="color:#dc2626; font-weight:700; font-size:15px; margin-top:8px; animation: pulse-rouge 2s infinite; -webkit-font-smoothing: antialiased;">🚨 ALERTE FLUX ! : ${item.alerteFluxRaw}</div>` : "";
+
+              var htmlTranchesPoids = "";
+              if (item.tranchesPoids && item.tranchesPoids.length > 0) {
+                htmlTranchesPoids = `<div style="display:flex; flex-direction:column; gap:4px; align-items:center;">`;
+                item.tranchesPoids.forEach(function(tranche) {
+                  htmlTranchesPoids += `
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <span style="font-family:monospace; font-size:14px; font-weight:bold; color:var(--texte-attenue); min-width:35px; text-align:right;">${tranche.qty}</span>
+                      <span style="font-size:14px;">${tranche.icon}</span>
+                    </div>`;
+                });
+                htmlTranchesPoids += `</div>`;
+              }
+
+              var cleanKey = String(item.nomConteneur).toUpperCase().trim();
+              var duos = dictionnaireAssociationsGlobal[cleanKey] || [];
+              var htmlCelluleDuo = '';
+              
+              if (duos.length > 0) {
+                duos.forEach(function(duoItem, duoIdx) {
+                  var formatPorte = duoItem.porte !== "-" ? "🚪 P" + duoItem.porte.replace('.', '') : "🚪 -";
+                  htmlCelluleDuo += `<span class="choix-item"><b>#${duoIdx + 1}</b> : ${formatPorte} - ${duoItem.conteneur}</span>`;
+                });
+              } else {
+                htmlCelluleDuo += `<span style="color: var(--texte-attenue); font-style: italic;">Aucune</span>`;
+              }
+
+              var trMain = document.createElement('tr');
+              trMain.id = idLignePrincipale;
+              trMain.className = 'bloc-ligne-container';
+              trMain.style.cssText = bgLigne;
+              
+              trMain.setAttribute('data-container', cleanKey);
+              trMain.setAttribute('onclick', `gererClicSurbrillance('${cleanKey}')`);
+
+              trMain.innerHTML = `
+                <td><button class="btn-ouvrir-tiroir" style="${styleBouton}" onclick="event.stopPropagation(); toggleTiroirTableau(this, '${idTiroir}', '${idLignePrincipale}', '${item.nomConteneur}')">${texteBouton}</button></td>
+                <td class="porte-heavy">${porteClean}</td>
+                <td class="bloc-info-container">
+                  <div class="container-heavy">${item.nomConteneur}</div>
+                  ${htmlAlerteTableau}
+                  <div class="wrap-date-logo" style="justify-content: flex-start; margin-top:5px;">
+                    ${item.texteDate ? `<div class="texte-date-${item.couleurDate}">🕒 ${item.texteDate}</div>` : ''}
+                    ${logo20hHTML}
+                  </div>
+                </td>
+                <td><span class="badge-caracteristique">${item.caracteristiquesTableau}</span></td>
+                <td>${genererComposantJauge(item.totalColisRecus, item.totalColisAttendus, false, false)}</td>
+                <td>${htmlTranchesPoids}</td>
+                <td><span class="${classeBadgeCss}">${item.statut}</span></td>
+                <td class="cellule-duo-compact">${htmlCelluleDuo}</td>
+              `;
+              tbody.appendChild(trMain);
+
+              var trDetail = document.createElement('tr');
+              trDetail.id = idTiroir;
+              trDetail.className = 'tiroir-sku-flottant';
+              trDetail.style.display = displayTiroir; 
+              
+              var subTable = `<td colspan="8" style="padding: 0;"><div class="cadre-interne-sku"><table class="grille-sous-sku"><thead><tr><th>SKU</th><th>VARIANTE</th><th>Caractéristiques (Mesures & PPCC)</th><th>ROBOT/SA?</th><th style="width:250px;">Volume par sku</th></tr></thead><tbody>`;
+              
+              // Boucle des SKUs Tableau (Bas)
+              item.detailsSKU.forEach(function(sku) {
+                var badgeSecteur = "";
+                if (sku.secteur === "76") badgeSecteur = `<span class="badge-petit-sku" style="color:#0284c7; border-color:#0284c7; margin-left:8px;">STD</span>`;
+                else if (sku.secteur === "96") badgeSecteur = `<span class="badge-petit-sku" style="color:#7c3aed; border-color:#7c3aed; margin-left:8px;">ROUV</span>`;
+                var texteCdkSkuTableau = sku.qteCdk > 0 ? ` &nbsp;|&nbsp; <span style="color:#0284c7; font-weight:bold;">⏩ ${sku.qteCdk} CDK</span>` : "";
+
+                subTable += `
+                  <tr>
+                    <td style="font-weight:900; color:var(--metal-fluo); font-family:monospace; font-size:18px; white-space: nowrap;">
+                      ${sku.sku}
+                      ${badgeSecteur}
+                    </td>
+                    <td style="font-weight:700; font-size:15px;">${sku.variante}</td>
+                    <td style="font-weight:700; text-align:center; font-size:15px; white-space: nowrap;">
+                      ⚖️ ${sku.poids} &nbsp;|&nbsp; <span style="font-size:14px; color:var(--texte-attenue); font-family:monospace;">📐 ${sku.mesures}</span> &nbsp;|&nbsp; <span style="font-size:14px; color:var(--orange-flash); font-weight:bold;">🧱 PPCC: ${sku.ppcc}</span>${texteCdkSkuTableau}
+                    </td>
+                    <td><span class="badge-petit-sku">${sku.type}</span></td>
+                    <td>${genererComposantJauge(sku.qtyRecue, sku.qtyAttendue, true, false)}</td>
+                  </tr>
+                `;
+              });
+
+              subTable += `</tbody></table></div></td>`;
+              trDetail.innerHTML = subTable;
+              tbody.appendChild(trDetail);
+            });
+          }
+
+          if (reponseServeur.fluxArrives) injecterSectionListe(reponseServeur.fluxArrives, "✅ ARRIVÉS SUR SITE ", "badge-statut-arrive");
+          if (reponseServeur.fluxEnAttente) injecterSectionListe(reponseServeur.fluxEnAttente, "⏳ RDV EN ATTENTE ", "badge-statut-attente");
+
+          document.getElementById('statut-chargement').style.display = 'none';
+          document.getElementById('zone-docks-en-cours').style.display = 'block';
+          if (indexGlobalLignes > 0) {
+            document.getElementById('zone-listes-attente').style.display = 'block';
+          }
+          
+          // ------------------------------------------------------------------------------
+          // CODE DE GENERATION DU TABLEAU COMPACT POUR L'IMPRESSION PAPIER
+          // ------------------------------------------------------------------------------
+          document.getElementById('date-impression-papier').innerText = "Imprimé le " + new Date().toLocaleString();
+          
+          var htmlPrint = '<table class="table-print"><thead><tr><th style="width:30px; text-align:center;">Porte</th><th style="width:30px; text-align:center;">Mvt</th><th style="width:160px;">Container & Arrivée</th><th style="width:40px; text-align:center;">Début</th><th style="width:40px; text-align:center;">Fin</th><th>Caractéristiques / Flux</th><th style="width:40px; text-align:center;">Total</th><th style="width:130px; text-align:center;">Poids</th></tr></thead><tbody>';
+            
+          function ajouterLignesPrint(listeFlux) {
+            listeFlux.forEach(function(c) {
+              var numPorteBrut = c.porte.replace('.', '').trim();
+              var textePorte = (numPorteBrut !== "" && numPorteBrut !== "-") ? "P" + numPorteBrut : "-";
+              var estPorteOfficielle = PORTES_OFFICIELLES.indexOf(numPorteBrut) !== -1;
+              
+              var tdPortesHTML = "";
+              if (estPorteOfficielle) {
+                  tdPortesHTML = `<td style="font-family:'Impact', sans-serif; font-size:15px; text-align:center; color:var(--acier-sombre); background-color:#dcfce7 !important; padding:2px;">${textePorte}</td><td></td>`;
+              } else {
+                  tdPortesHTML = `<td></td><td style="font-family:'Impact', sans-serif; font-size:15px; text-align:center; color:var(--orange-flash); padding:2px;">${textePorte}</td>`;
+              }
+
+              var alerte = c.alerteFluxRaw ? `<div style="color:#dc2626; font-weight:900; font-size:8px; line-height:1; margin-top:2px;">🚨 ${c.alerteFluxRaw}</div>` : "";
+              var logo20h = c.depasse20h ? `<span style="display:inline-block; background-color:#dc2626; color:white; border-radius:2px; padding:1px 3px; line-height:1; font-family:'Impact', sans-serif; font-size:9px; letter-spacing:0.5px; margin-left:5px; vertical-align:middle; border:1px solid #fca5a5;">>20h</span>` : "";
+
+              var texteDebut = c.heureDebutAffichee ? c.heureDebutAffichee : "";
+              var texteFin = c.heureFinAffichee ? c.heureFinAffichee : "";
+
+              var htmlTranchesPoidsPrint = "";
+              if (c.tranchesPoids && c.tranchesPoids.length > 0) {
+                htmlTranchesPoidsPrint = `<div style="display:flex; flex-wrap:wrap; gap:4px; justify-content:center; align-items:center; font-size:9px;">`;
+                c.tranchesPoids.forEach(function(tranche) {
+                  htmlTranchesPoidsPrint += `
+                    <div style="display:flex; align-items:center; gap:2px; white-space:nowrap;">
+                      <span style="font-family:monospace; font-weight:bold; color:#475569;">${tranche.qty}</span>
+                      <span>${tranche.icon}</span>
+                    </div>`;
+                });
+                htmlTranchesPoidsPrint += `</div>`;
+              }
+              
+              htmlPrint += `<tr>
+                ${tdPortesHTML}
+                <td style="padding:2px;">
+                  <div style="font-family:'Impact', sans-serif; font-size:12px; color:var(--acier-sombre); letter-spacing:0.5px; display:flex; align-items:center;">
+                    ${c.nomConteneur} ${logo20h}
+                  </div>
+                  <div style="font-size:9px; font-weight:bold; color:#0284c7; display:flex; align-items:center; margin-top:1px;">
+                    🕒 ${c.texteDate}
+                  </div>
+                  ${alerte}
+                </td>
+                <td style="font-weight:bold; font-size:11px; text-align:center; color:var(--neon-green); padding:2px;">${texteDebut}</td>
+                <td style="font-weight:bold; font-size:11px; text-align:center; color:#dc2626; padding:2px;">${texteFin}</td>
+                <td style="font-size:10px; line-height:1.2; font-weight:bold; color:var(--acier-sombre); padding:2px;">${c.caracteristiquesPrint}</td>
+                <td style="font-family:'Impact', sans-serif; font-size:15px; text-align:center; color:var(--acier-sombre); padding:2px;">${c.totalColisAttendus}</td>
+                <td style="padding:2px;">${htmlTranchesPoidsPrint}</td>
+              </tr>`;
+            });
+          }
+
+          var listeEnCoursStrict = reponseServeur.fluxEnCours ? reponseServeur.fluxEnCours.filter(function(c) { return c.statut === "EN COURS"; }) : [];
+          var listeAQuaiStrict = reponseServeur.fluxEnCours ? reponseServeur.fluxEnCours.filter(function(c) { return c.statut === "À QUAI"; }) : [];
+
+          if (listeEnCoursStrict.length > 0) ajouterLignesPrint(listeEnCoursStrict);
+          if (listeAQuaiStrict.length > 0) ajouterLignesPrint(listeAQuaiStrict);
+          if (reponseServeur.fluxArrives && reponseServeur.fluxArrives.length > 0) ajouterLignesPrint(reponseServeur.fluxArrives);
+          if (reponseServeur.fluxEnAttente && reponseServeur.fluxEnAttente.length > 0) ajouterLignesPrint(reponseServeur.fluxEnAttente);
+
+          htmlPrint += '</tbody></table>';
+          document.getElementById('contenu-tableau-impression').innerHTML = htmlPrint;
+        }
+
+        /* ============================================================================== */
+        /* [BLOC 15] : JAVASCRIPT - FONCTIONS DU POP-UP D'ALERTE FANTOME                  */
+        /* ============================================================================== */
+        function ouvrirModalFantomes() {
+            document.getElementById('modal-fantomes').style.display = 'flex';
+        }
+        function fermerModalFantomes() {
+            document.getElementById('modal-fantomes').style.display = 'none';
+        }
+        function fermerModalFantomesExternes(evenement) {
+            if (evenement.target.id === 'modal-fantomes') {
+                fermerModalFantomes();
+            }
+        }
+
+        /* ============================================================================== */
+        /* JAVASCRIPT - FONCTIONS DE LA FENÊTRE BUG (POP-UP)                              */
+        /* ============================================================================== */
+        function ouvrirModalBug() {
+            document.getElementById('texte-bug').value = ''; 
+            document.getElementById('modal-bug').style.display = 'flex';
+        }
+        function fermerModalBug() {
+            document.getElementById('modal-bug').style.display = 'none';
+        }
+        function fermerModalBugExterne(evenement) {
+            if (evenement.target.id === 'modal-bug') {
+                fermerModalBug();
+            }
+        }
+        function soumettreBug() {
+            var message = document.getElementById('texte-bug').value.trim();
+            if (message === '') {
+                alert('⚠️ Écris un message avant de l\'envoyer !');
+                return;
+            }
+            
+            var boutonEnvoi = document.getElementById('btn-envoyer-bug');
+            boutonEnvoi.disabled = true;
+            boutonEnvoi.innerHTML = 'Envoi en cours...';
+            
+            google.script.run
+              .withSuccessHandler(function(statutSucces) {
+                boutonEnvoi.disabled = false;
+                boutonEnvoi.innerHTML = 'Envoyer';
+                if (statutSucces) {
+                    alert('✅ Message envoyé avec succès à Sandrine !');
+                    fermerModalBug();
+                } else {
+                    alert('❌ L\'envoi a échoué. Contacte directement Sandrine.');
+                }
+              })
+              .withFailureHandler(function(erreurInterne) {
+                boutonEnvoi.disabled = false;
+                boutonEnvoi.innerHTML = 'Envoyer';
+                alert('❌ Une erreur technique est survenue.');
+              })
+              .envoyerEmailBug(message);
+        }
+
+        /* ============================================================================== */
+        /* [BLOC SURBRILANCE INTERACTIVE] : GESTION COMMUNE DES SELECTIONS ET SUGGESTIONS */
+        /* ============================================================================== */
+        function gererClicSurbrillance(idContainerSelectionne) {
+          var idPropre = String(idContainerSelectionne).toUpperCase().trim();
+          var tousLesElementsCtn = document.querySelectorAll('[data-container]');
+          tousLesElementsCtn.forEach(function(el) {
+            el.classList.remove('ligne-reference-active', 'ligne-suggestion-active');
+          });
+
+          var elementsCliqués = document.querySelectorAll(`[data-container="${idPropre}"]`);
+          elementsCliqués.forEach(function(el) {
+            el.classList.add('ligne-reference-active');
+          });
+
+          var correspondancesTop2 = dictionnaireAssociationsGlobal[idPropre] || [];
+          correspondancesTop2.forEach(function(cible) {
+            var cleCible = String(cible.conteneur).toUpperCase().trim();
+            var elementsAIlluminer = document.querySelectorAll(`[data-container="${cleCible}"]`);
+            elementsAIlluminer.forEach(function(el) {
+              el.classList.add('ligne-suggestion-active');
+            });
+          });
+        }
+
+        // ==============================================================================
+        // 🚧 GESTION DE LA MAINTENANCE : POP-UP DESIGN ET RAFRAÎCHISSEMENT EN 0 MS
+        // ==============================================================================
+        var porteCibleEnMaintenance = null; // Variable pour retenir la porte cliquée
+
+        function declencherMaintenancePorte(porteId) {
+          porteCibleEnMaintenance = porteId;
+          document.getElementById('maintenance-porte-nom').innerText = "Porte P" + porteId;
+          document.getElementById('modal-maintenance').style.display = 'flex'; // Ouvre le beau pop-up
+        }
+
+        function fermerModalMaintenance() {
+          document.getElementById('modal-maintenance').style.display = 'none';
+          porteCibleEnMaintenance = null;
+        }
+
+        function validerChangementMaintenance() {
+          if (!porteCibleEnMaintenance) return;
+          var pId = porteCibleEnMaintenance;
+          fermerModalMaintenance(); // Ferme proprement le pop-up
+          
+          google.script.run
+            .withSuccessHandler(function(nouveauxEtatsPortes) {
+              if (cacheDerniereReponseServeur && nouveauxEtatsPortes) {
+                  // Synchro locale instantanée
+                  cacheDerniereReponseServeur.etatsPortesHS = nouveauxEtatsPortes;
+                  injecterInterfaceGraphiqueMeca(cacheDerniereReponseServeur);
+              }
+            })
+            .withFailureHandler(function(e) { 
+              alert("Échec de la communication avec le serveur."); 
+            })
+            .basculerPorteMaintenance(pId);
+        }
+
+          // ==============================================================================
+          // 🚧 POP-UP GRAVITAIRES : CLASSEMENT PAR DESTINATION ET FUSEAU 1 EN BAS
+          // ==============================================================================
+
+         function ouvrirModalDetailsGravitaires() {
+        if (!cacheDerniereReponseServeur || !cacheDerniereReponseServeur.listeDetailsGravitaires) {
+          alert("Données indisponibles. Attends le prochain refresh ds qq minutes.");
+          return;
+        }
+
+        var listeRaw = cacheDerniereReponseServeur.listeDetailsGravitaires;
+
+        // 1. Extraction et nettoyage immédiat dans un tableau plat unique
+        var listeNettoyee = listeRaw.map(function(g) {
+          // On extrait strictement les 2 chiffres de droite du nom de l'emplacement machine
+          var extractionChiffre = parseInt(g.emplacement.slice(-2), 10) || 0;
+          return {
+            num: extractionChiffre,
+            destination: g.destination,
+            occupe: g.occupe
+          };
+        });
+
+        // 2. 🔥 LE TRI PARFAIT NUMÉRIQUE DÉCROISSANT (Le gravitaire 1 termine obligatoirement tout en bas)
+        listeNettoyee.sort(function(a, b) {
+          return b.num - a.num; 
+        });
+
+        // 3. Construction du HTML épuré (avec une scrollbar interne si la liste est longue)
+        var htmlPopUp = `<div style="display: flex; flex-direction: column; gap: 10px; background: white; padding: 15px; border-radius: 6px; border: 1px solid var(--border-tech); max-height: 65vh; overflow-y: auto;">`;
+
+        listeNettoyee.forEach(function(g) {
+          var pct = Math.round((g.occupe / 11) * 100);
+          var couleurBarre = pct >= 80 ? "#ef4444" : (pct >= 50 ? "#f59e0b" : "#10b981");
+          
+          htmlPopUp += `
+            <div style="display: flex; align-items: center; font-size: 13px; height: 24px;">
+              <div style="width: 260px; min-width: 260px; font-weight: bold; color: var(--acier-sombre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                N° ${g.num} &nbsp;|&nbsp; <span style="color: var(--texte-attenue); font-weight: 800; text-transform: uppercase;">${g.destination}</span>
+              </div>
+              <div style="flex-grow: 1; background: #e2e8f0; height: 18px; border-radius: 4px; overflow: hidden; border: 1px solid #cbd5e1; position: relative;">
+                <div style="width: ${pct}%; background: ${couleurBarre}; height: 100%; transition: width 0.3s;"></div>
+                <span style="position: absolute; top:0; left:0; right:0; text-align:center; font-size:11px; font-weight:900; color:${pct > 50 ? 'white' : 'var(--acier-sombre)'}; line-height:16px;">${g.occupe} / 11 Pal</span>
+              </div>
+            </div>
+          `;
+        });
+
+        htmlPopUp += `</div>`;
+
+        document.getElementById('contenu-modal-gravitaires').innerHTML = htmlPopUp;
+        document.getElementById('modal-gravitaires-details').style.display = 'flex';
+      }
+
+      function fermerModalDetailsGravitaires() {
+        document.getElementById('modal-gravitaires-details').style.display = 'none';
+      }
+
+
+
+
+        /* ============================================================================== */
+        /* [BLOC 16] : JAVASCRIPT - DEMARRAGE DU SCRIPT A L'OUVERTURE DE LA PAGE          */
+        /* ============================================================================== */
+        document.addEventListener("DOMContentLoaded", function() {
+          demarrerHorlogeLocale();
+          lancerCalculFluxMeca();
+          
+          setInterval(function() {
+            lancerCalculFluxMeca(true); 
+          }, 180000); 
+        });
+        
+      </script>
+      <?!= HtmlService.createHtmlOutputFromFile('AlerteRecords').getContent(); ?>
+    </body>
+  </html>

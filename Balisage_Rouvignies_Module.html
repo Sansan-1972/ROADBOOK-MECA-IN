@@ -1,0 +1,151 @@
+
+
+<div id="modal-rouvignies" class="modal-fond-noir" style="display: none;">
+  <div class="modal-contenu">
+    <div class="modal-entete">
+      <h2>🖨️ Impression Période (J-3 à J+3)</h2>
+      <button class="btn-fermer-modal" onclick="fermerModalRouvignies()">❌</button>
+    </div>
+    <p style="font-size:13px; color:#666; margin-top:-10px;">Sélectionne un container pour lancer l'impression automatique :</p>
+    
+    <div id="liste-containers-rouv" class="liste-boutons-ctn"></div>
+  </div>
+</div>
+
+<style>
+  .btn-menu-rouv { background-color: #ff9800; color: white; border: none; border-radius: 4px; padding: 8px 15px; font-weight: bold; cursor: pointer; font-size: 14px; }
+  .btn-menu-rouv:hover { background-color: #e68a00; }
+  
+  .modal-fond-noir { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.6); z-index: 9999; display: flex; align-items: center; justify-content: center; }
+  .modal-contenu { background-color: white; border-radius: 8px; width: 450px; max-width: 95%; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+  .modal-entete { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; margin-bottom: 15px; padding-bottom: 10px; }
+  .modal-entete h2 { margin: 0; font-size: 18px; color: #333; }
+  .btn-fermer-modal { background: none; border: none; font-size: 20px; cursor: pointer; }
+  
+  .liste-boutons-ctn { display: flex; flex-direction: column; gap: 10px; max-height: 380px; overflow-y: auto; padding-right: 5px; }
+  .btn-choix-rouv { background-color: #f8f9fa; border: 1px solid #ddd; border-radius: 6px; padding: 10px; text-align: left; cursor: pointer; transition: all 0.2s; }
+  .btn-choix-rouv:hover { background-color: #e8f0fe; border-color: #1a73e8; transform: scale(1.01); }
+</style>
+
+
+<script>
+  // --- Fonction 1 : Ouverture et chargement des données depuis le serveur ---
+  function ouvrirModalRouvignies() {
+    let zoneListe = document.getElementById('liste-containers-rouv');
+    zoneListe.innerHTML = '<p style="text-align:center;">⏳ Recherche des containers de J-3 à J+3...</p>';
+    document.getElementById('modal-rouvignies').style.display = 'flex';
+
+    google.script.run
+      .withSuccessHandler(function(listeContainersRecus) {
+        zoneListe.innerHTML = ''; 
+
+        if (listeContainersRecus.length === 0) {
+          zoneListe.innerHTML = '<p style="color:red; text-align:center;">Aucun container Rouvignies sur la période J-3 / J+3.</p>';
+          return;
+        }
+
+        // 🛡️ SÉCURITÉ ANTI-DOUBLON NIVEAU MAXIMAL
+        let containersUniques = [];
+        let nomsDejaVus = new Set();
+        
+        listeContainersRecus.forEach(function(ctn) {
+          // NETTOYAGE EXTRÊME : On ne garde QUE les lettres et les chiffres (supprime espaces, sauts de ligne, etc.)
+          let cleUnique = String(ctn.nomConteneur).toUpperCase().replace(/[^A-Z0-9]/g, '');
+          
+          if (!nomsDejaVus.has(cleUnique) && cleUnique !== "") {
+            nomsDejaVus.add(cleUnique); // On note cette clé ultra-propre
+            containersUniques.push(ctn); // On garde le container pour l'affichage
+          }
+        });
+
+        // Tri : En cours/Planifiés d'abord, Terminés à la fin
+        containersUniques.sort((a, b) => a.statutActuel.localeCompare(b.statutActuel));
+
+        // Création des boutons
+        containersUniques.forEach(function(ctn) {
+          let couleurBadge = ctn.statutActuel.includes("Terminé") ? "#6b7280" : "#22c55e";
+          
+          let boutonHtml = `
+            <button class="btn-choix-rouv" onclick="lancerImpressionBalisage('${ctn.nomConteneur}', '${ctn.totalColisAttendus}')">
+              <span style="background-color: ${couleurBadge}; color: white; padding: 2px 6px; border-radius: 4px; font-size: 11px; margin-right: 8px;">
+                ${ctn.dateRdvTexte} - ${ctn.statutActuel}
+              </span>
+              <br>
+              <b style="font-size:15px;">${ctn.nomConteneur}</b> 
+              <span style="color:#d93025; float:right; font-size: 18px; font-weight:bold;">${ctn.totalColisAttendus} Colis</span>
+            </button>
+          `;
+          zoneListe.innerHTML += boutonHtml;
+        });
+      })
+      .withFailureHandler(function(erreur) {
+        zoneListe.innerHTML = `<p style="color:red; text-align:center;">⚠️ Erreur : ${erreur.message}</p>`;
+      })
+      .recupererContainersRouvigniesElargis(); 
+  }
+
+  // --- Fonction 2 : Fermeture de la fenêtre ---
+  function fermerModalRouvignies() {
+    document.getElementById('modal-rouvignies').style.display = 'none';
+  }
+
+  // --- Fonction 3 : Génération de l'onglet fantôme et impression ---
+  function lancerImpressionBalisage(nomDuContainer, nombreDeColis) {
+    const dateActuelle = new Date();
+    const jourFormate = String(dateActuelle.getDate()).padStart(2, '0');
+    const moisFormate = String(dateActuelle.getMonth() + 1).padStart(2, '0');
+    const dateAffichage = jourFormate + '/' + moisFormate;
+
+    const fenetreImpression = window.open('', '_blank');
+    const codeHtmlDuBalisage = genererGabaritHtmlBalisage(nomDuContainer, nombreDeColis, dateAffichage);
+
+    fenetreImpression.document.open();
+    fenetreImpression.document.write(codeHtmlDuBalisage);
+    fenetreImpression.document.close();
+    fermerModalRouvignies();
+  }
+
+  // --- Fonction 4 : Le Gabarit HTML/CSS de l'affiche A4 Paysage ---
+  function genererGabaritHtmlBalisage(nomDuContainer, nombreDeColis, dateDuJour) {
+    return `
+      <!DOCTYPE html>
+      <html lang="fr">
+      <head>
+          <meta charset="UTF-8">
+          <title>Impression Balisage - ${nomDuContainer}</title>
+          <style>
+              @page { size: A4 landscape; margin: 0; }
+              body {
+                  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                  margin: 0; padding: 0; height: 100vh; box-sizing: border-box;
+                  -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; background-color: #fff;
+              }
+             
+              .cadre-principal {
+                                  border: 15px solid #1a202c;
+                                  padding: 20px;
+                                  width: 100%;
+                                  height: 100%;
+                                  box-sizing: border-box;
+                                }
+              .entete { background-color: #1a202c; color: #ffffff; padding: 15px 40px; display: flex; justify-content: space-between; font-size: 32px; font-weight: 900; text-transform: uppercase; letter-spacing: 3px; }
+              .zone-centre { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+              .titre-transit { font-size: 110px; font-weight: 900; color: #1a202c; margin: 0; line-height: 1.1; text-shadow: 5px 5px 0px #e2e8f0; }
+              .badge-simastock { font-size: 45px; font-weight: 900; background-color: #0082C3; color: white; padding: 12px 50px; border-radius: 60px; margin-top: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); letter-spacing: 2px; }
+              .zone-bas { display: flex; justify-content: space-between; align-items: center; padding: 30px 50px; background-color: #f8fafc; border-top: 5px solid #e2e8f0; }
+              .encadrement-container { border: 8px dashed #1a202c; padding: 15px 40px; font-size: 85px; font-weight: 900; letter-spacing: 5px; background-color: #ffffff; color: #1a202c; }
+              .texte-colis { font-size: 80px; font-weight: 900; color: #0082C3; margin: 0; }
+          </style>
+      </head>
+      <body>
+          <div class="cadre-principal">
+              <div class="entete"><span>DECATHLON EVIN MALMAISON</span><span>📅 ${dateDuJour}</span></div>
+              <div class="zone-centre"><div class="titre-transit">TRANSIT ROUVIGNIES</div><div class="badge-simastock">POUR SIMASTOCK</div></div>
+              <div class="zone-bas"><div class="encadrement-container">${nomDuContainer}</div><div class="texte-colis">${nombreDeColis} <span style="font-size: 60px;">📦</span></div></div>
+          </div>
+          <script>window.onload = function() { window.print(); };<\/script>
+      </body>
+      </html>
+    `;
+  }
+</script>
